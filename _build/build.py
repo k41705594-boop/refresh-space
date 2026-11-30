@@ -604,7 +604,7 @@ def build_gallery():
   <div class="wrap"><div class="gal">{"".join(figs)}</div></div>
 </section>
 <dialog class="lb" id="lb" aria-label="Просмотр фото">
-  <img src="" alt="">
+  <img alt="">
   <button class="lb-x" type="button" aria-label="Закрыть">✕</button>
   <button class="lb-nav lb-prev" type="button" aria-label="Предыдущее фото">‹</button>
   <button class="lb-nav lb-next" type="button" aria-label="Следующее фото">›</button>
