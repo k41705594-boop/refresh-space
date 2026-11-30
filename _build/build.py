@@ -358,21 +358,13 @@ GROUPS = [
 
 
 def build_home():
-    # три направления крупными фото — как у премиальных спа: без цен на главной, цены в «Программах»
-    dirs = [
-        ("body", "hands", "Массаж", "Классический, расслабляющий, спортивный, лимфодренажный — и массаж лица", "50% 35%"),
-        ("spa", "stones", "СПА-ритуалы", "Фитобочка, скраб, обёртывание, тёплое масло — до трёх часов только для себя", None),
-        ("duo", "room", "Для двоих", "Парные сеансы в одном кабинете и тёплый чай после", "28% 50%"),
+    picks = [
+        ("Классический массаж", "Снимает усталость и напряжение.", "60 мин", "3 500 ₽"),
+        ("Расслабляющий массаж", "Снимает физическое и нервное напряжение.", "60 мин", "3 500 ₽"),
+        ("Массаж лица скульптурный", "", "50 мин", "3 500 ₽"),
+        ("СПА «Нежность»", "Массаж тела и лица, обёртывание, парафин, ароматерапия.", "2 ч", "8 400 ₽"),
+        ("Релакс для двоих", "Массаж с аромамаслом, после — тёплый чай. Цена за гостя.", "60 мин", "3 500 ₽"),
     ]
-    tiles = "".join(f'''<li class="exp">
-  <a href="programmy.html#{gid}">
-    <span class="ph exp-ph">{img(pic, title, "(min-width: 1024px) 30vw, 100vw", pos=pos)}</span>
-    <span class="exp-n">0{i + 1}</span>
-    <span class="exp-t">{title}</span>
-    <span class="exp-d">{desc}</span>
-    <span class="exp-l">Смотреть программы</span>
-  </a>
-</li>''' for i, (gid, pic, title, desc, pos) in enumerate(dirs))
     body = f'''<section class="hero" aria-label="Refresh space">
   <picture class="hero-ph">
     {img("room", "Кабинет для массажа в тёплом свете: две кушетки, кресла, дерево", "100vw", eager=True)}
@@ -381,7 +373,7 @@ def build_home():
     <div class="hero-sheet fold on-dark">
       <p class="it">Refresh space</p>
       <h1 class="h1">Массажный салон у&nbsp;метро Перово</h1>
-      <p class="hero-meta">{ADDR_SHORT} · <span class="nowrap">ежедневно 09:00–23:00</span></p>
+      <p class="hero-meta"><a href="{MAP_URL}" {EXT}>{ADDR_SHORT}</a><br>Ежедневно 09:00–23:00</p>
       <div class="actions">
         <a class="btn btn-gold" href="{YC}" {EXT}>Выбрать программу</a>
         <a class="btn btn-line" href="sertifikaty.html">Подарить сертификат</a>
@@ -390,29 +382,37 @@ def build_home():
   </div>
 </section>
 
-<section class="sec intro" aria-label="О салоне">
-  <div class="wrap intro-in">
-    <p class="intro-q">Час тишины, тёплые руки мастера и&nbsp;время, которое принадлежит только вам.</p>
-    <a class="tlink caps" href="o-nas.html">О салоне</a>
+<section class="sec prog-home" aria-labelledby="prog-h">
+  <div class="wrap grid">
+    <div class="sticky">{ph("hands", "Руки мастера во время массажа спины", "r45", "(min-width: 1024px) 40vw, 100vw", pos="50% 35%")}</div>
+    <div class="list">
+      <div class="sec-head"><h2 class="h2" id="prog-h">Программы<br>и цены</h2>
+        <a class="tlink caps" href="programmy.html">Все программы</a></div>
+      {price_rows(picks)}
+      <div class="actions">
+        <a class="btn btn-pine" href="{YC}" {EXT}>Выбрать время онлайн</a>
+        <a class="btn btn-line" href="programmy.html">Весь прейскурант</a>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="sec exps-sec" style="padding-top:0" aria-labelledby="exp-h">
-  <div class="wrap">
-    <h2 class="sr" id="exp-h">Направления</h2>
-    <ul class="exps">{tiles}</ul>
-  </div>
-</section>
-
-<section class="gift2 on-dark" aria-labelledby="gift-h">
-  <div class="gift2-ph">{img("amber", "Флакон с маслом в мягком свете", "(min-width: 1024px) 50vw, 100vw")}</div>
-  <div class="gift2-txt">
-    <p class="it">Подарок</p>
-    <h2 class="h2" id="gift-h">Подарочные сертификаты в&nbsp;СПА</h2>
-    <p class="txt">{CERT_TEXT}</p>
-    <div class="dirs-foot">
-      <a class="btn btn-gold" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
-      <a class="tlink caps" href="sertifikaty.html">Форматы и условия</a>
+<section class="sec gift on-dark" aria-labelledby="gift-h">
+  <div class="wrap grid">
+    <div class="ph r45 fold">{img("amber", "Флакон с маслом в мягком свете", "(min-width: 1024px) 40vw, 100vw")}</div>
+    <div class="txt-col">
+      <p class="it">Подарок</p>
+      <h2 class="h2" id="gift-h">Подарочные сертификаты в&nbsp;СПА</h2>
+      <p class="txt">{CERT_TEXT}</p>
+      <ul class="gift-types">
+        <li><span>СПА для себя</span><span>от 7 000 ₽</span></li>
+        <li><span>На сумму</span><span>3 000 — 15 000 ₽</span></li>
+        <li><span>СПА для двоих</span><span>от 7 000 ₽</span></li>
+      </ul>
+      <div class="actions">
+        <a class="btn btn-gold" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
+        <a class="btn btn-line" href="sertifikaty.html">Условия</a>
+      </div>
     </div>
   </div>
 </section>'''
