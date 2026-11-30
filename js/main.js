@@ -27,6 +27,20 @@
     window.matchMedia('(min-width: 1180px)').addEventListener('change', function (m) { if (m.matches) setMenu(false); });
   }
 
+  /* ---- уведомление о cookie: показываем один раз ---- */
+  var cookie = document.getElementById('cookie');
+  if (cookie) {
+    var seen = false;
+    try { seen = localStorage.getItem('rs-cookie') === '1'; } catch (e) {}
+    if (!seen) {
+      cookie.hidden = false;
+      cookie.querySelector('button').addEventListener('click', function () {
+        try { localStorage.setItem('rs-cookie', '1'); } catch (e) {}
+        cookie.hidden = true;
+      });
+    }
+  }
+
   /* ---- клавиатура на телефоне: прячем плавающую кнопку ---- */
   document.addEventListener('focusin', function (e) {
     if (e.target.matches('input[type="text"], input[type="tel"]')) body.classList.add('kb-open');
