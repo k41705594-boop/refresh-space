@@ -226,6 +226,12 @@ SCHEMA = {
 }
 
 
+def ver(rel):
+    """Метка версии файла: после правок браузер сразу берёт свежий файл, а не старый из кэша."""
+    import hashlib
+    return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:8]
+
+
 def page(file, title, desc, body, schema=False):
     ld = ""
     if schema:
@@ -251,7 +257,7 @@ def page(file, title, desc, body, schema=False):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Jost:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v={ver("css/style.css")}">
 {ld}<!-- Яндекс Метрика: счётчик вставляется сюда при запуске сайта -->
 </head>
 <body>
@@ -264,7 +270,7 @@ def page(file, title, desc, body, schema=False):
   <p>Сайт использует файлы cookie. <a href="politika.html">Подробнее</a></p>
   <button class="btn btn-gold" type="button">Хорошо</button>
 </div>
-<script src="js/main.js" defer></script>
+<script src="js/main.js?v={ver("js/main.js")}" defer></script>
 </body>
 </html>
 '''
