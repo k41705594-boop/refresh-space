@@ -94,16 +94,22 @@ def soc_links(extra_cls=""):
             f'</ul>')
 
 
+LINE_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" '
+             'stroke-linecap="round" stroke-linejoin="round">{}</svg>')
+SVG["pin"] = LINE_ICON.format('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')
+SVG["clock"] = LINE_ICON.format('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>')
+SVG["mail"] = LINE_ICON.format('<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.6 6.2 12 13l8.4-6.8"/>')
+
+
 def header(cur):
     cur_attr = ' aria-current="page"'
     nav = "".join(f'<a href="{href}"{cur_attr if href == cur else ""}>{label}</a>' for href, label in NAV)
-    menu_nav = nav
     return f'''<a class="skip" href="#main">К содержанию</a>
 <header class="hdr">
   <div class="hdr-top"><div class="wrap hdr-top-in">
-    <span>м. Перово, {ADDR_SHORT}</span><span class="sep" aria-hidden="true"></span>
-    <span>Ежедневно 09:00–23:00</span><span class="sep" aria-hidden="true"></span>
-    <a class="num" href="{TEL}">{PHONE}</a>
+    <a class="hdr-addr" href="{MAP_URL}" {EXT}><span class="d-only">м. Перово,&nbsp;</span>2-я Владимирская<span class="d-only">&nbsp;ул.</span>, 12&nbsp;к2</a><span class="sep" aria-hidden="true"></span>
+    <span class="hdr-hours"><span class="d-only">Ежедневно&nbsp;</span>09:00–23:00</span><span class="sep d-only" aria-hidden="true"></span>
+    <a class="num d-only" href="{TEL}">{PHONE}</a>
     {soc_links()}
   </div></div>
   <div class="hdr-main"><div class="wrap hdr-in">
@@ -121,7 +127,7 @@ def header(cur):
 </header>
 <div class="menu" id="menu" aria-hidden="true">
   <div class="wrap">
-    <nav class="menu-nav" aria-label="Меню">{menu_nav}</nav>
+    <nav class="menu-nav" aria-label="Меню">{nav}</nav>
     <a class="btn btn-gold" href="{YC}" {EXT}>Выбрать программу</a>
     <div class="menu-info">
       <a class="num" href="{TEL}">{PHONE}</a>
@@ -138,39 +144,55 @@ def header(cur):
 
 
 def footer():
-    # меню в подвале — как в ТЗ: две колонки по три пункта
-    order = ["index.html", "sertifikaty.html", "o-nas.html", "galereya.html", "programmy.html", "kontakty.html"]
+    # как в ТЗ: три пары пунктов (Главная/Галерея, Сертификаты/Программы, О нас/Контакты),
+    # рядом — «Политика конфиденциальности» и значки мессенджеров
+    order = ["index.html", "galereya.html", "sertifikaty.html", "programmy.html", "o-nas.html", "kontakty.html"]
     labels = dict(NAV)
-    left, right = order[:3], order[3:]
-    links = "".join(f'<a href="{a}">{labels[a]}</a><a href="{b}">{labels[b]}</a>' for a, b in zip(left, right))
+    links = "".join(f'<a href="{h}">{labels[h]}</a>' for h in order)
     return f'''<footer class="ftr">
   <div class="wrap">
     <div class="ftr-grid">
-      <div>
-        <a class="ftr-brand" href="index.html">
-          <img src="img/logo-disc.png" width="64" height="64" alt="" loading="lazy">
-          <span class="brand-t"><span class="brand-n">Refresh space</span><span class="brand-s">массажный салон у метро Перово</span></span>
-        </a>
+      <a class="ftr-brand" href="index.html">
+        <img src="img/logo-disc.png" width="64" height="64" alt="" loading="lazy">
+        <span class="brand-t"><span class="brand-n">Refresh space</span><span class="brand-s">массажный салон у метро Перово</span></span>
+      </a>
+      <nav class="ftr-nav" aria-label="Меню в подвале">{links}</nav>
+      <div class="ftr-side">
+        <a href="politika.html">Политика конфиденциальности</a>
+        {soc_links()}
       </div>
-      <nav aria-label="Меню в подвале"><h2>Меню</h2><div class="ftr-nav">{links}</div></nav>
-      <div><h2>Контакты</h2>
-        <div class="ftr-c">
-          <a class="num" href="{TEL}">{PHONE}</a>
-          <span>{ADDR_SHORT}</span>
-          <span>Ежедневно 09:00–23:00</span>
-          <a href="mailto:{EMAIL}">{EMAIL}</a>
-        </div>
-      </div>
-      <div><h2>Написать</h2>{soc_links()}</div>
+    </div>
+    <div class="ftr-c">
+      <a class="num" href="{TEL}">{PHONE}</a>
+      <span>м. Перово, {ADDR_SHORT}</span>
+      <span>Ежедневно 09:00–23:00</span>
+      <a href="mailto:{EMAIL}">{EMAIL}</a>
     </div>
     <div class="ftr-bot">
       <span>© 2026 Refresh space</span>
-      <a href="politika.html">Политика конфиденциальности</a>
       <a class="blink" href="{BLINK}" {EXT}>Сайт — BLINK</a>
     </div>
   </div>
 </footer>
 <a class="fab" href="{YC}" {EXT} aria-label="Онлайн-запись"><span>Запись<br>онлайн</span></a>'''
+
+
+def lead_form(fid, title, sub, cert_box=True, purpose="", cls=""):
+    """Форма заявки: без сервера, по кнопке открывает WhatsApp с готовым текстом."""
+    cert = ('<label class="check"><input type="checkbox" name="cert"> У меня есть подарочный сертификат</label>'
+            if cert_box else "")
+    return f'''<form class="form-box js-lead {cls}" id="{fid}" novalidate data-purpose="{escape(purpose)}" aria-labelledby="{fid}-h">
+  <h2 class="h3" id="{fid}-h">{title}</h2>
+  <p class="small">{sub}</p>
+  <div class="field"><label for="{fid}-name">Ваше имя</label>
+    <input id="{fid}-name" name="name" type="text" autocomplete="name" required placeholder="Как к вам обращаться"></div>
+  <div class="field"><label for="{fid}-phone">Телефон</label>
+    <input id="{fid}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+7 (000) 000-00-00"></div>
+  {cert}
+  <p class="form-err" role="alert" aria-live="polite"></p>
+  <button class="btn btn-gold" type="submit">Оставить заявку</button>
+  <p class="form-note">Нажимая на кнопку, вы соглашаетесь с <a href="politika.html">политикой конфиденциальности</a>. Заявка откроется в WhatsApp с готовым текстом — останется нажать «Отправить». Удобнее позвонить? <a class="num nowrap" href="{TEL}">{PHONE}</a></p>
+</form>'''
 
 
 SCHEMA = {
@@ -380,8 +402,8 @@ def build_home():
     <div class="ph r45 fold">{img("amber", "Флакон с маслом в мягком свете", "(min-width: 1024px) 40vw, 100vw")}</div>
     <div class="txt-col">
       <p class="it">Подарок</p>
-      <h2 class="h2" id="gift-h">Сертификат в&nbsp;Refresh space</h2>
-      <p class="txt">Подарочный сертификат — приятный и полезный подарок на любой повод: любимым, подругам, родственникам и коллегам.</p>
+      <h2 class="h2" id="gift-h">Подарочные сертификаты в&nbsp;СПА</h2>
+      <p class="txt">{CERT_TEXT}</p>
       <ul class="gift-types">
         <li><span>СПА для себя</span><span>от 7 000 ₽</span></li>
         <li><span>На сумму</span><span>3 000 — 15 000 ₽</span></li>
@@ -436,21 +458,25 @@ def build_programs():
          body)
 
 
+CERT_TEXT = ("Подарочный сертификат в СПА — это прекрасный и полезный подарок на все случаи жизни. "
+             "Сертификат можно подарить любимым, подругам, родственникам и коллегам.")
+
+
 def build_certs():
     formats = [
         ("stones", "Камни для массажа на спине гостя", "СПА для себя",
-         "Спа-программа для одного гостя: «Сияние», «Нежность», «Полное преображение» или «Экспресс-восстановление».", "от 7 000 ₽", None),
+         "Программы «Сияние», «Нежность», «Полное преображение», «Экспресс-восстановление»", "от 7 000 ₽", None),
         ("towels", "Свёрнутые полотенца и свечи", "Номинал",
-         "Сертификат на сумму — гость сам выберет массаж или программу.", "3 000 · 5 000 · 8 000 · 10 000 · 15 000 ₽", None),
+         "На сумму — гость сам выберет массаж или программу", "3 000 — 15 000 ₽", None),
         ("room", "Кабинет с двумя кушетками", "СПА для двоих",
-         "Парный массаж 60 или 90 минут и программы для двоих «Баланс», «Гармония», «Экспресс-восстановление».", "от 7 000 ₽", "28% 50%"),
+         "Парный массаж 60 или 90 минут, программы «Баланс», «Гармония», «Экспресс-восстановление»", "от 7 000 ₽", "28% 50%"),
     ]
     cols = "".join(f'''<article class="format">
+  <h2 class="format-t">{t}</h2>
   <div class="ph r45 fold">{img(n, alt, "(min-width: 700px) 33vw, 100vw", pos=pos)}</div>
-  <h2 class="h3">{t}</h2>
-  <p>{d}</p>
-  <p class="from">{p}</p>
-  <a class="btn btn-pine" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
+  <a class="btn btn-pine format-btn" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
+  <p class="format-d">{d}</p>
+  <p class="format-p">{p}</p>
 </article>''' for n, alt, t, d, p, pos in formats)
     terms = [
         "подарочный сертификат в СПА-студию действителен в течение 6 (шести) месяцев с даты покупки;",
@@ -460,8 +486,9 @@ def build_certs():
         "бронирование времени для прохождения процедур по подарочному сертификату происходит по предварительной записи, по контактному телефону студии;",
         "действие сертификата не распространяется на услуги по акциям и скидкам.",
     ]
-    body = phead("Подарок, который запомнится", "Подарочные сертификаты",
-                 "Подарочный сертификат в СПА — прекрасный и полезный подарок на все случаи жизни. Его можно подарить любимым, подругам, родственникам и коллегам.") + f'''
+    order_form = lead_form("order", "Заявка на бумажный сертификат", "Перезвоним, поможем выбрать формат и номинал.",
+                           cert_box=False, purpose="Хочу заказать бумажный подарочный СПА-сертификат.")
+    body = phead("Удобные форматы", "Подарочные сертификаты в&nbsp;СПА", CERT_TEXT) + f'''
 <section class="sec" style="padding-top:0" aria-label="Форматы сертификатов">
   <div class="wrap">
     <div class="formats">{cols}</div>
@@ -470,11 +497,14 @@ def build_certs():
 <section class="sec" style="padding-top:0" aria-labelledby="paper-h">
   <div class="wrap">
     <div class="paper fold">
-      <h2 class="h2" id="paper-h">Бумажный сертификат</h2>
+      <div>
+        <p class="it">На память</p>
+        <h2 class="h2" id="paper-h">Бумажный сертификат</h2>
+      </div>
       <div>
         <p class="txt">Заказать бумажный подарочный СПА-сертификат можно, позвонив по телефону студии или оставив заявку.</p>
         <div class="actions">
-          <a class="btn btn-pine" href="kontakty.html?cert=1#form">Оставить заявку</a>
+          <a class="btn btn-pine" href="kontakty.html#form" data-open="order-dlg">Оставить заявку</a>
           <a class="btn btn-line num" href="{TEL}">{PHONE}</a>
         </div>
       </div>
@@ -483,13 +513,19 @@ def build_certs():
 </section>
 <section class="sec on-dark" aria-labelledby="terms-h">
   <div class="wrap">
-    <h2 class="h2" id="terms-h">Условия действия</h2>
+    <h2 class="h2" id="terms-h">Условия действия <span class="nowrap">подарочного</span> сертификата</h2>
     <ul class="terms">{"".join(f"<li>{t}</li>" for t in terms)}</ul>
   </div>
-</section>'''
+</section>
+<dialog class="dlg" id="order-dlg" aria-label="Заявка на бумажный сертификат">
+  <button class="dlg-x" type="button" aria-label="Закрыть">✕</button>
+  {order_form}
+</dialog>'''
     page("sertifikaty.html", "Подарочный сертификат на массаж и СПА — Refresh space, Перово",
-         "Подарочные сертификаты на массаж и спа-программы у м. Перово: СПА для себя, для двоих и на сумму от 3 000 ₽. Электронный и бумажный сертификат.",
+         "Подарочные сертификаты в СПА у м. Перово: СПА для себя, для двоих и на сумму от 3 000 ₽. Электронный и бумажный сертификат.",
          body)
+
+
 
 
 def build_about():
@@ -555,42 +591,40 @@ def build_gallery():
 
 
 def build_contacts():
-    body = phead("Удобным способом", "Контакты студии") + f'''
+    def row(icon, label, value):
+        return (f'<li class="crow"><span class="cico">{SVG[icon]}</span>'
+                f'<div><span class="clabel">{label}</span><span class="cval">{value}</span></div></li>')
+    rows = "".join([
+        row("pin", "Адрес", f'<a href="{MAP_URL}" {EXT}>г. Москва, 2-я Владимирская ул., д.&nbsp;12, корп.&nbsp;2</a><span class="muted"> · м. Перово</span>'),
+        row("clock", "Режим работы", "Ежедневно с 09:00 до 23:00"),
+        row("phone", "Телефон", f'<a class="num big" href="{TEL}">{PHONE}</a>'),
+        row("wa", "WhatsApp", f'<a class="num" href="{WA}" {EXT}>{PHONE}</a>'),
+        row("tg", "Telegram", f'<a href="{TG}" {EXT}>@RSmassage</a>'),
+        row("max", "Max", f'<a href="{MAX}" {EXT}>Написать в Max</a>'),
+        row("mail", "Почта", f'<a href="mailto:{EMAIL}">{EMAIL}</a>'),
+    ])
+    body = phead("Удобным способом или оставьте заявку", "Контакты студии") + f'''
 <section class="sec" style="padding-top:0" aria-label="Контакты и заявка">
   <div class="wrap contact-grid">
-    <dl>
-      <div class="crow"><dt>Телефон</dt><dd><a class="big num" href="{TEL}">{PHONE}</a></dd></div>
-      <div class="crow"><dt>Адрес</dt><dd>{ADDR_FULL}<br><span class="muted">м. Перово</span></dd></div>
-      <div class="crow"><dt>Режим работы</dt><dd>Ежедневно 09:00–23:00</dd></div>
-      <div class="crow"><dt>Мессенджеры</dt><dd class="links">
-        <a href="{WA}" {EXT}>WhatsApp</a><a href="{TG}" {EXT}>Telegram @RSmassage</a><a href="{MAX}" {EXT}>Max</a></dd></div>
-      <div class="crow"><dt>Социальные сети</dt><dd class="links">
-        <a href="{VK}" {EXT}>ВКонтакте</a><a href="{TG_CHANNEL}" {EXT}>Telegram-канал</a></dd></div>
-      <div class="crow"><dt>Почта</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></div>
-    </dl>
-    <form class="form-box fold" id="form" novalidate aria-labelledby="form-h">
-      <h2 class="h3" id="form-h">Оставить заявку</h2>
-      <p class="small">Мы перезвоним и подберём удобное время.</p>
-      <div class="field"><label for="f-name">Ваше имя</label>
-        <input id="f-name" name="name" type="text" autocomplete="name" required placeholder="Как к вам обращаться"></div>
-      <div class="field"><label for="f-phone">Телефон</label>
-        <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+7 900 000-00-00"></div>
-      <label class="check"><input type="checkbox" name="cert"> У меня есть подарочный сертификат</label>
-      <label class="check"><input type="checkbox" name="agree" required> <span>Согласен(на) на обработку персональных данных по <a href="politika.html">политике конфиденциальности</a></span></label>
-      <p class="form-err" role="alert" aria-live="polite"></p>
-      <button class="btn btn-gold" type="submit">Отправить в WhatsApp</button>
-      <p class="form-alt">Откроется WhatsApp с готовым сообщением. Удобнее позвонить? <a class="num" href="{TEL}">{PHONE}</a></p>
-    </form>
+    <div class="cpanel">
+      <p class="clabel">Социальные сети</p>
+      <ul class="csoc">
+        <li><a href="{VK}" {EXT} aria-label="ВКонтакте" title="ВКонтакте">{SVG["vk"]}</a></li>
+        <li><a href="{TG_CHANNEL}" {EXT} aria-label="Telegram-канал" title="Telegram-канал">{SVG["tg"]}</a></li>
+      </ul>
+      <ul class="clist">{rows}</ul>
+    </div>
+    {lead_form("form", "Оставить заявку", "Перезвоним и подберём удобное время.", cls="fold")}
   </div>
 </section>
 <section class="sec-tight on-dark" aria-labelledby="pay-h">
   <div class="wrap">
-    <h2 class="h3" id="pay-h" style="margin-bottom:28px">Способы оплаты</h2>
+    <h2 class="h3" id="pay-h" style="margin-bottom:28px">Способ оплаты</h2>
     <ul class="pay">
-      <li><b>Наличными</b>в салоне</li>
+      <li><b>Наличными</b>в студии</li>
       <li><b>Переводом</b>по номеру телефона</li>
-      <li><b>СБП</b>по QR-коду</li>
-      <li><b>Банк</b><span class="tb">{SVG["tbank"]}Т-Банк</span></li>
+      <li><b>СБП</b>через систему быстрых платежей по QR-коду</li>
+      <li><b>Т-Банк</b><span class="tb">{SVG["tbank"]}перевод и СБП</span></li>
     </ul>
   </div>
 </section>
