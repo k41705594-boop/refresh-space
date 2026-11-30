@@ -358,13 +358,28 @@ GROUPS = [
 
 
 def build_home():
-    picks = [
-        ("Классический массаж", "Снимает усталость и напряжение.", "60 мин", "3 500 ₽"),
-        ("Расслабляющий массаж", "Снимает физическое и нервное напряжение.", "60 мин", "3 500 ₽"),
-        ("Массаж лица скульптурный", "", "50 мин", "3 500 ₽"),
-        ("СПА «Нежность»", "Массаж тела и лица, обёртывание, парафин, ароматерапия.", "2 ч", "8 400 ₽"),
-        ("Релакс для двоих", "Массаж с аромамаслом, после — тёплый чай. Цена за гостя.", "60 мин", "3 500 ₽"),
+    # направления — все цены из YCLIENTS (минимальные по разделу)
+    dirs = [
+        ("body", "hands", "Массаж тела",
+         "Классический, расслабляющий, антицеллюлитный, лимфодренажный, спортивный, медовый, массаж стоп", "от 2 000 ₽", "50% 35%"),
+        ("face", "face", "Массаж лица",
+         "Классический, скульптурный, anti-age, буккальные техники", "от 2 000 ₽", None),
+        ("combo", "touch", "Тело и лицо",
+         "Массаж спины или тела вместе с массажем лица — 80–90 минут", "5 000 ₽", None),
+        ("spa", "stones", "СПА для себя",
+         "Фитобочка, скраб, массаж, обёртывание, парафин, ароматерапия", "от 7 000 ₽", None),
+        ("duo", "room", "СПА для двоих",
+         "Парный массаж и программы для двоих, после сеанса — тёплый чай", "от 3 500 ₽ <small>за гостя</small>", "28% 50%"),
+        ("wrap", "ritual", "Обёртывания и скрабы",
+         "Лемонграсс, цитрус, манго, солевое скрабирование", "от 1 500 ₽", None),
     ]
+    def pos_style(pos):
+        return f' style="object-position:{pos}"' if pos else ""
+    rows = "".join(f'''<li><a class="dir" href="programmy.html#{gid}">
+  <span class="dir-ph"><img src="img/{pic}-thumb.webp" width="360" height="240" alt="" loading="lazy" decoding="async"{pos_style(pos)}></span>
+  <span class="dir-main"><span class="dir-t">{title}</span><span class="dir-d">{desc}</span></span>
+  <span class="dir-p">{price}</span>
+</a></li>''' for gid, pic, title, desc, price, pos in dirs)
     body = f'''<section class="hero" aria-label="Refresh space">
   <picture class="hero-ph">
     {img("room", "Кабинет для массажа в тёплом свете: две кушетки, кресла, дерево", "100vw", eager=True)}
@@ -373,7 +388,7 @@ def build_home():
     <div class="hero-sheet fold on-dark">
       <p class="it">Refresh space</p>
       <h1 class="h1">Массажный салон у&nbsp;метро Перово</h1>
-      <p class="hero-meta"><a href="{MAP_URL}" {EXT}>{ADDR_SHORT}</a><br>Ежедневно 09:00–23:00</p>
+      <p class="hero-meta">Массаж тела и лица, спа-программы для себя и&nbsp;для двоих</p>
       <div class="actions">
         <a class="btn btn-gold" href="{YC}" {EXT}>Выбрать программу</a>
         <a class="btn btn-line" href="sertifikaty.html">Подарить сертификат</a>
@@ -382,37 +397,45 @@ def build_home():
   </div>
 </section>
 
-<section class="sec prog-home" aria-labelledby="prog-h">
-  <div class="wrap grid">
-    <div class="sticky">{ph("hands", "Руки мастера во время массажа спины", "r45", "(min-width: 1024px) 40vw, 100vw", pos="50% 35%")}</div>
-    <div class="list">
-      <div class="sec-head"><h2 class="h2" id="prog-h">Программы<br>и цены</h2>
-        <a class="tlink caps" href="programmy.html">Все программы</a></div>
-      {price_rows(picks)}
-      <div class="actions">
-        <a class="btn btn-pine" href="{YC}" {EXT}>Выбрать время онлайн</a>
-        <a class="btn btn-line" href="programmy.html">Весь прейскурант</a>
-      </div>
+<section class="facts-bar" aria-label="Коротко о салоне">
+  <div class="wrap">
+    <ul class="fbar">
+      <li><span class="clabel">Адрес</span><a href="{MAP_URL}" {EXT}>м. Перово, 2-я Владимирская, 12&nbsp;к2</a></li>
+      <li><span class="clabel">Режим работы</span><span>Ежедневно <span class="nowrap">09:00–23:00</span></span></li>
+      <li><span class="clabel">Телефон</span><a class="num" href="{TEL}">{PHONE}</a></li>
+      <li><span class="clabel">Онлайн-запись</span><a href="{YC}" {EXT}>Выбрать время</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec dirs-sec" aria-labelledby="prog-h">
+  <div class="wrap">
+    <div class="dirs-head">
+      <div><p class="it">Массаж и СПА</p><h2 class="h2" id="prog-h">Программы</h2></div>
+      <p class="muted">Длительность, состав и цены всех программ — в&nbsp;прейскуранте. Свободное время видно в онлайн-записи.</p>
+    </div>
+    <ul class="dirs">{rows}</ul>
+    <div class="dirs-foot">
+      <a class="btn btn-pine" href="{YC}" {EXT}>Записаться онлайн</a>
+      <a class="tlink caps" href="programmy.html">Весь прейскурант</a>
     </div>
   </div>
 </section>
 
-<section class="sec gift on-dark" aria-labelledby="gift-h">
-  <div class="wrap grid">
-    <div class="ph r45 fold">{img("amber", "Флакон с маслом в мягком свете", "(min-width: 1024px) 40vw, 100vw")}</div>
-    <div class="txt-col">
-      <p class="it">Подарок</p>
-      <h2 class="h2" id="gift-h">Подарочные сертификаты в&nbsp;СПА</h2>
-      <p class="txt">{CERT_TEXT}</p>
-      <ul class="gift-types">
-        <li><span>СПА для себя</span><span>от 7 000 ₽</span></li>
-        <li><span>На сумму</span><span>3 000 — 15 000 ₽</span></li>
-        <li><span>СПА для двоих</span><span>от 7 000 ₽</span></li>
-      </ul>
-      <div class="actions">
-        <a class="btn btn-gold" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
-        <a class="btn btn-line" href="sertifikaty.html">Условия</a>
-      </div>
+<section class="gift2 on-dark" aria-labelledby="gift-h">
+  <div class="gift2-ph">{img("amber", "Флакон с маслом в мягком свете", "(min-width: 1024px) 50vw, 100vw")}</div>
+  <div class="gift2-txt">
+    <p class="it">Подарок</p>
+    <h2 class="h2" id="gift-h">Подарочные сертификаты в&nbsp;СПА</h2>
+    <p class="txt">{CERT_TEXT}</p>
+    <ul class="gift-types">
+      <li><span>СПА для себя</span><span>от 7 000 ₽</span></li>
+      <li><span>Номинал</span><span>3 000 — 15 000 ₽</span></li>
+      <li><span>СПА для двоих</span><span>от 7 000 ₽</span></li>
+    </ul>
+    <div class="dirs-foot">
+      <a class="btn btn-gold" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
+      <a class="tlink caps" href="sertifikaty.html">Условия и форматы</a>
     </div>
   </div>
 </section>'''
