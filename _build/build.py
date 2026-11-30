@@ -1,0 +1,642 @@
+"""Сборка статического сайта Refresh space.
+
+Общие шапка, подвал, меню и кнопка записи описаны один раз здесь,
+страницы собираются в корень репозитория:  python _build/build.py
+"""
+import json
+from html import escape
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ICONS = Path(__file__).resolve().parent / "icons"
+
+SITE_URL = "https://k41705594-boop.github.io/refresh-space/"
+YC = "https://n1883916.yclients.ru"
+YC_CERT = "https://o15645.yclients.ru/certificates"
+PHONE = "+7 916 424-17-80"
+TEL = "tel:+79164241780"
+WA = "https://wa.me/79164241780"
+TG = "https://t.me/RSmassage"
+TG_CHANNEL = "https://t.me/refresh_space_massage"
+VK = "https://vk.ru/refreshspace"
+MAX = "https://max.ru/u/f9LHodD0cOKJupJFIPkvGeSRdREbFgHrbXflv4PgPNnf5ol2GS7g9ZqokNQ"
+EMAIL = "RS.SPA@yandex.ru"
+ADDR_SHORT = "2-я Владимирская ул., 12 к2"
+ADDR_FULL = "Москва, 2-я Владимирская ул., д. 12, корп. 2"
+MAP_URL = "https://yandex.ru/maps/?text=" + "Москва, 2-я Владимирская улица, 12к2".replace(" ", "%20")
+MAP_ROUTE = "https://yandex.ru/maps/?rtext=~" + "Москва, 2-я Владимирская улица, 12к2".replace(" ", "%20")
+MAP_EMBED = "https://yandex.ru/map-widget/v1/?text=" + "Москва%2C%202-я%20Владимирская%20улица%2C%2012к2" + "&z=16"
+BLINK = "https://блинк.site"
+
+NAV = [
+    ("index.html", "Главная"),
+    ("programmy.html", "Программы"),
+    ("sertifikaty.html", "Сертификаты"),
+    ("o-nas.html", "О нас"),
+    ("galereya.html", "Галерея"),
+    ("kontakty.html", "Контакты"),
+]
+EXT = 'target="_blank" rel="noopener"'
+
+
+def path_icon(name):
+    return (ICONS / f"{name}.path").read_text(encoding="utf8").strip()
+
+
+SVG = {
+    "tg": f'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="{path_icon("telegram")}"/></svg>',
+    "wa": f'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="{path_icon("whatsapp")}"/></svg>',
+    "vk": f'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="{path_icon("vk")}"/></svg>',
+    # Max: открытого знака нет — «облачко» с буквой M (буква вырезана, fill-rule evenodd)
+    "max": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd">'
+           '<path d="M5 2.5h14A3 3 0 0 1 22 5.5v10a3 3 0 0 1-3 3h-7.6L6 22v-3.5H5a3 3 0 0 1-3-3v-10a3 3 0 0 1 3-3z'
+           'M7.4 14.4V6.6h1.9l2.7 3.4 2.7-3.4h1.9v7.8h-1.8V9.6L12 12.7 9.2 9.6v4.8z"/></svg>',
+    "phone": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" '
+             'stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 '
+             '19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 '
+             '0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    "tbank": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 1.5h19v11c0 4.6-4.2 7.8-9.5 10-5.3-2.2-9.5-5.4-9.5-10z" '
+             'fill="#FFDD2D"/><path d="M7 6.6h10v2.5h-3.75v8.4h-2.5V9.1H7z" fill="#1A1A1A"/></svg>',
+}
+
+# размеры исходников (для width/height и пропорций)
+DIMS = {
+    "hands": (2000, 3000), "room": (2000, 1125), "window": (2000, 3000), "steam": (2000, 1334),
+    "oil": (2000, 1333), "towels": (2000, 3000), "bottle": (2000, 3000), "amber": (2000, 3053),
+    "stones": (2000, 2667), "forearm": (2000, 3000), "touch": (2000, 3000), "ritual": (2000, 1334),
+    "jar": (2000, 1330), "flowers": (2000, 1333), "face": (2000, 1294),
+}
+
+
+def srcset(name):
+    return ", ".join(f"img/{name}-{w}.webp {w}w" for w in (720, 1200, 1800))
+
+
+def img(name, alt, sizes="100vw", eager=False, pos=None):
+    w, h = DIMS[name]
+    w2, h2 = 1200, round(1200 * h / w)
+    style = f' style="object-position:{pos}"' if pos else ""
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<img src="img/{name}-1200.webp" srcset="{srcset(name)}" sizes="{sizes}" '
+            f'width="{w2}" height="{h2}" alt="{escape(alt)}" {load} decoding="async"{style}>')
+
+
+def ph(name, alt, ratio="r45", sizes="100vw", cls="", eager=False, pos=None):
+    classes = " ".join(c for c in ("ph", ratio, cls) if c)
+    return f'<div class="{classes}">{img(name, alt, sizes, eager, pos)}</div>'
+
+
+def soc_links(extra_cls=""):
+    return (f'<ul class="soc {extra_cls}">'
+            f'<li><a href="{TG}" {EXT} aria-label="Telegram @RSmassage" title="Telegram">{SVG["tg"]}</a></li>'
+            f'<li><a href="{WA}" {EXT} aria-label="WhatsApp {PHONE}" title="WhatsApp">{SVG["wa"]}</a></li>'
+            f'<li><a href="{MAX}" {EXT} aria-label="Max" title="Max">{SVG["max"]}</a></li>'
+            f'</ul>')
+
+
+def header(cur):
+    cur_attr = ' aria-current="page"'
+    nav = "".join(f'<a href="{href}"{cur_attr if href == cur else ""}>{label}</a>' for href, label in NAV)
+    menu_nav = nav
+    return f'''<a class="skip" href="#main">К содержанию</a>
+<header class="hdr">
+  <div class="hdr-top"><div class="wrap hdr-top-in">
+    <span>м. Перово, {ADDR_SHORT}</span><span class="sep" aria-hidden="true"></span>
+    <span>Ежедневно 09:00–23:00</span><span class="sep" aria-hidden="true"></span>
+    <a class="num" href="{TEL}">{PHONE}</a>
+    {soc_links()}
+  </div></div>
+  <div class="hdr-main"><div class="wrap hdr-in">
+    <a class="brand" href="index.html" aria-label="Refresh space — на главную">
+      <img src="img/logo-disc.png" width="48" height="48" alt="">
+      <span class="brand-t"><span class="brand-n">Refresh space</span><span class="brand-s">массажный салон</span></span>
+    </a>
+    <nav class="nav" aria-label="Основное меню">{nav}</nav>
+    <a class="btn btn-gold hdr-cta" href="{YC}" {EXT}>Выбрать программу</a>
+    <a class="hdr-tel" href="{TEL}" aria-label="Позвонить: {PHONE}">{SVG["phone"]}</a>
+    <button class="hdr-menu" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="hdr-menu-t">Меню</span><span class="burger" aria-hidden="true"></span>
+    </button>
+  </div></div>
+</header>
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="wrap">
+    <nav class="menu-nav" aria-label="Меню">{menu_nav}</nav>
+    <a class="btn btn-gold" href="{YC}" {EXT}>Выбрать программу</a>
+    <div class="menu-info">
+      <a class="num" href="{TEL}">{PHONE}</a>
+      <span>м. Перово, {ADDR_SHORT}</span>
+      <span>Ежедневно 09:00–23:00</span>
+    </div>
+    <div class="menu-msg">
+      <a href="{TG}" {EXT}>{SVG["tg"]}Telegram</a>
+      <a href="{WA}" {EXT}>{SVG["wa"]}WhatsApp</a>
+      <a href="{MAX}" {EXT}>{SVG["max"]}Max</a>
+    </div>
+  </div>
+</div>'''
+
+
+def footer():
+    # меню в подвале — как в ТЗ: две колонки по три пункта
+    order = ["index.html", "sertifikaty.html", "o-nas.html", "galereya.html", "programmy.html", "kontakty.html"]
+    labels = dict(NAV)
+    left, right = order[:3], order[3:]
+    links = "".join(f'<a href="{a}">{labels[a]}</a><a href="{b}">{labels[b]}</a>' for a, b in zip(left, right))
+    return f'''<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div>
+        <a class="ftr-brand" href="index.html">
+          <img src="img/logo-disc.png" width="64" height="64" alt="" loading="lazy">
+          <span class="brand-t"><span class="brand-n">Refresh space</span><span class="brand-s">массажный салон у метро Перово</span></span>
+        </a>
+      </div>
+      <nav aria-label="Меню в подвале"><h2>Меню</h2><div class="ftr-nav">{links}</div></nav>
+      <div><h2>Контакты</h2>
+        <div class="ftr-c">
+          <a class="num" href="{TEL}">{PHONE}</a>
+          <span>{ADDR_SHORT}</span>
+          <span>Ежедневно 09:00–23:00</span>
+          <a href="mailto:{EMAIL}">{EMAIL}</a>
+        </div>
+      </div>
+      <div><h2>Написать</h2>{soc_links()}</div>
+    </div>
+    <div class="ftr-bot">
+      <span>© 2026 Refresh space</span>
+      <a href="politika.html">Политика конфиденциальности</a>
+      <a class="blink" href="{BLINK}" {EXT}>Сайт — BLINK</a>
+    </div>
+  </div>
+</footer>
+<a class="fab" href="{YC}" {EXT} aria-label="Онлайн-запись"><span>Запись<br>онлайн</span></a>'''
+
+
+SCHEMA = {
+    "@context": "https://schema.org",
+    "@type": "HealthAndBeautyBusiness",
+    "name": "Refresh space",
+    "description": "Массажный салон у метро Перово: классический, расслабляющий, спортивный, лимфодренажный массаж, массаж лица и спа-программы для одного и для двоих.",
+    "url": SITE_URL,
+    "logo": SITE_URL + "img/logo-512.png",
+    "image": SITE_URL + "img/og.jpg",
+    "telephone": "+7-916-424-17-80",
+    "email": EMAIL,
+    "priceRange": "1 500–9 600 ₽",
+    "currenciesAccepted": "RUB",
+    "paymentAccepted": "Наличные, перевод, СБП",
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "2-я Владимирская ул., д. 12, корп. 2",
+        "addressLocality": "Москва",
+        "addressRegion": "Москва",
+        "addressCountry": "RU",
+    },
+    "areaServed": "Перово, Москва",
+    "openingHoursSpecification": [{
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "opens": "09:00", "closes": "23:00",
+    }],
+    "sameAs": [VK, TG_CHANNEL],
+    "potentialAction": {"@type": "ReserveAction", "target": YC},
+}
+
+
+def page(file, title, desc, body, schema=False):
+    ld = ""
+    if schema:
+        ld = '<script type="application/ld+json">' + json.dumps(SCHEMA, ensure_ascii=False) + "</script>\n"
+    html = f'''<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{escape(title)}</title>
+<meta name="description" content="{escape(desc)}">
+<!-- До оплаты и запуска сайт закрыт от индексации. При запуске: убрать noindex, обновить robots.txt и sitemap. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1E3B38">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Refresh space">
+<meta property="og:title" content="{escape(title)}">
+<meta property="og:description" content="{escape(desc)}">
+<meta property="og:image" content="{SITE_URL}img/og.jpg">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Jost:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+{ld}<!-- Яндекс Метрика: счётчик вставляется сюда при запуске сайта -->
+</head>
+<body>
+{header(file)}
+<main id="main">
+{body}
+</main>
+{footer()}
+<script src="js/main.js" defer></script>
+</body>
+</html>
+'''
+    (ROOT / file).write_text(html, encoding="utf8", newline="\n")
+
+
+def phead(it, h1, lead=""):
+    lead_html = f'<p class="lead">{lead}</p>' if lead else ""
+    return f'''<section class="phead"><div class="wrap">
+  <p class="it">{it}</p>
+  <div class="phead-row"><h1 class="h1">{h1}</h1>{lead_html}</div>
+  <hr class="rule">
+</div></section>'''
+
+
+def price_rows(rows):
+    out = []
+    for name, desc, dur, price in rows:
+        d = f'<p class="price-d">{desc}</p>' if desc else ""
+        du = f'<span class="price-dur">{dur}</span>' if dur else ""
+        out.append(f'<li class="price-row"><div><h3 class="price-t">{name}</h3>{d}</div>'
+                   f'<div class="price-meta"><span class="price-v">{price}</span>{du}</div></li>')
+    return '<ul class="price">' + "".join(out) + "</ul>"
+
+
+# ---------------------------------------------------------------- данные из YCLIENTS (ноябрь 2026)
+GROUPS = [
+    ("body", "Массаж тела", "", [
+        ("Классический массаж", "Шейно-воротниковая зона или спина на выбор. Снимает усталость и напряжение.", "30 мин", "2 000 ₽"),
+        ("Классический массаж", "Спина и шейно-воротниковая зона.", "45 мин", "2 800 ₽"),
+        ("Классический массаж", "Снимает усталость и напряжение.", "60 мин", "3 500 ₽"),
+        ("Классический массаж", "Снимает усталость и напряжение.", "90 мин", "5 000 ₽"),
+        ("Расслабляющий массаж", "Снимает физическое и нервное напряжение. Масло виноградной косточки без запаха, по желанию — ароматическое.", "60 мин", "3 500 ₽"),
+        ("Антицеллюлитный массаж", "Проработка проблемных зон. Подтягивает кожу и уменьшает объём.", "60 мин", "3 500 ₽"),
+        ("Антицеллюлитный массаж", "Проработка проблемных зон. Подтягивает кожу и уменьшает объём.", "90 мин", "5 000 ₽"),
+        ("Лимфодренажный массаж", "", "90 мин", "5 000 ₽"),
+        ("Лимфодренажный массаж", "", "120 мин", "6 200 ₽"),
+        ("Спортивный массаж", "Восстановление после тренировок: спина, руки и грудные мышцы или спина и ноги.", "60 мин", "4 000 ₽"),
+        ("Спортивный массаж", "Восстановление после тренировок, общий.", "90 мин", "5 500 ₽"),
+        ("Медовый массаж", "Повышает тонус, улучшает кровообращение и обмен веществ.", "30 мин", "2 500 ₽"),
+        ("Массаж стоп", "", "30 мин", "2 000 ₽"),
+        ("Массаж стоп", "Особая техника: от стопы до колена.", "60 мин", "3 500 ₽"),
+    ]),
+    ("face", "Массаж лица", "", [
+        ("Классический массаж лица", "", "30 мин", "2 000 ₽"),
+        ("Скульптурный массаж лица", "", "50 мин", "3 500 ₽"),
+        ("Anti-age массаж лица", "Комплексное мануальное омоложение лица.", "50 мин", "3 500 ₽"),
+        ("Буккальные техники", "Дополнение к скульптурному и омолаживающему массажу: проработка мышц с внутренней стороны щёк, подтяжка овала лица.", "+10 мин", "500 ₽"),
+    ]),
+    ("combo", "Тело и лицо", "", [
+        ("Массаж спины и скульптурный массаж лица", "Массаж спины 30 минут и скульптурный массаж лица 50 минут.", "80 мин", "5 000 ₽"),
+        ("Классический массаж тела и лица", "Классический массаж тела 60 минут и массаж лица 30 минут.", "90 мин", "5 000 ₽"),
+    ]),
+    ("spa", "СПА для себя", "", [
+        ("Экспресс-восстановление", "Фитобочка, скрабирование тела, массаж тела 60 минут, парафиновое обёртывание рук и ног, крем, ароматерапия.", "2 ч", "7 000 ₽"),
+        ("Сияние", "Фитобочка, скрабирование тела, массаж тела 60 минут, обёртывание тела, парафиновое обёртывание рук.", "2 ч", "7 200 ₽"),
+        ("Нежность", "Массаж тела 60 минут, массаж лица 30 минут, обёртывание тела, тканевая маска, парафиновое обёртывание рук и ног, ароматерапия.", "2 ч", "8 400 ₽"),
+        ("Полное преображение", "Фитобочка, скрабирование тела, массаж тела 60 минут, обёртывание тела, парафиновое обёртывание рук и ног, массаж лица 30 минут, тканевая маска, ароматерапия.", "2 ч 50 мин", "9 600 ₽"),
+    ]),
+    ("duo", "СПА для двоих", "Цена указана за одного гостя. После сеанса — тёплый чай.", [
+        ("Релакс", "Массаж для двоих с аромамаслом.", "60 мин", "3 500 ₽"),
+        ("Классический массаж для двоих", "", "60 мин", "3 500 ₽"),
+        ("Классический массаж для двоих", "", "90 мин", "5 000 ₽"),
+        ("Баланс", "Для неё: фитобочка, скраб, массаж тела 60 минут. Для него: фитобочка, массаж тела 90 минут.", "2 ч", "5 400 ₽"),
+        ("Гармония", "Для неё: фитобочка, скраб, массаж тела 60 минут, парафиновое обёртывание рук и ног. Для него: массаж 90 минут.", "2 ч", "5 750 ₽"),
+        ("Экспресс-восстановление", "Одна программа на двоих: фитобочка, скраб, массаж тела 60 минут, парафиновое обёртывание рук и ног, крем, ароматерапия.", "2 ч 20 мин", "7 000 ₽"),
+    ]),
+    ("wrap", "Обёртывания и скрабы", "", [
+        ("Обёртывание «Лемонграсс»", "Охлаждающее: успокаивает и увлажняет кожу, снимает отёки.", "20 мин", "1 500 ₽"),
+        ("Обёртывание «Цитрус»", "Разогревающее: глубокий прогрев, уменьшает объёмы, укрепляет кожу.", "20 мин", "1 500 ₽"),
+        ("Обёртывание «Манго»", "Питает, делает кожу упругой, мягкой и бархатистой.", "20 мин", "1 500 ₽"),
+        ("Солевое скрабирование", "Скраб на выбор.", "20 мин", "1 500 ₽"),
+    ]),
+    ("extra", "Дополнения", "", [
+        ("Фитобочка", "Паровая мини-сауна: улучшает кровообращение, снимает стресс.", "15 мин", "800 ₽"),
+        ("Парафиновое обёртывание рук", "", "15 мин", "400 ₽"),
+        ("Парафиновое обёртывание ног", "", "15 мин", "400 ₽"),
+        ("Маска для лица", "", "", "200 ₽"),
+        ("Массажный крем ELLEVON", "Корейский профессиональный крем с коллагеном.", "", "200 ₽"),
+        ("Ароматерапия", "Эфирные масла для расслабления.", "", "100 ₽"),
+        ("Аромамасло", "Увлажняет и питает кожу, оставляет приятный аромат.", "", "100 ₽"),
+        ("Антицеллюлитное масло «Ананас»", "", "", "100 ₽"),
+    ]),
+    ("morning", "Утро будней", "Для женщин: понедельник — четверг, 10:00–14:00. Скидки и акции не суммируются.", [
+        ("Классический массаж", "Шейно-воротниковая зона или спина на выбор.", "30 мин", "1 600 ₽"),
+        ("Классический массаж", "Спина и шейно-воротниковая зона.", "45 мин", "2 400 ₽"),
+        ("Классический массаж", "", "60 мин", "3 000 ₽"),
+        ("Расслабляющий массаж", "", "60 мин", "3 000 ₽"),
+    ]),
+]
+
+
+def build_home():
+    picks = [
+        ("Классический массаж", "Снимает усталость и напряжение.", "60 мин", "3 500 ₽"),
+        ("Расслабляющий массаж", "Снимает физическое и нервное напряжение.", "60 мин", "3 500 ₽"),
+        ("Массаж лица скульптурный", "", "50 мин", "3 500 ₽"),
+        ("СПА «Нежность»", "Массаж тела и лица, обёртывание, парафин, ароматерапия.", "2 ч", "8 400 ₽"),
+        ("Релакс для двоих", "Массаж с аромамаслом, после — тёплый чай. Цена за гостя.", "60 мин", "3 500 ₽"),
+    ]
+    body = f'''<section class="hero" aria-label="Refresh space">
+  <picture class="hero-ph">
+    {img("room", "Кабинет для массажа в тёплом свете: две кушетки, кресла, дерево", "100vw", eager=True)}
+  </picture>
+  <div class="wrap hero-wrap">
+    <div class="hero-sheet fold on-dark">
+      <p class="it">Refresh space</p>
+      <h1 class="h1">Массажный салон у&nbsp;метро Перово</h1>
+      <p class="hero-meta"><a href="{MAP_URL}" {EXT}>{ADDR_SHORT}</a><br>Ежедневно 09:00–23:00</p>
+      <div class="actions">
+        <a class="btn btn-gold" href="{YC}" {EXT}>Выбрать программу</a>
+        <a class="btn btn-line" href="sertifikaty.html">Подарить сертификат</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec prog-home" aria-labelledby="prog-h">
+  <div class="wrap grid">
+    <div class="sticky">{ph("hands", "Руки мастера во время массажа спины", "r45", "(min-width: 1024px) 40vw, 100vw", pos="50% 35%")}</div>
+    <div class="list">
+      <div class="sec-head"><h2 class="h2" id="prog-h">Программы<br>и цены</h2>
+        <a class="tlink caps" href="programmy.html">Все программы</a></div>
+      {price_rows(picks)}
+      <div class="actions">
+        <a class="btn btn-pine" href="{YC}" {EXT}>Выбрать время онлайн</a>
+        <a class="btn btn-line" href="programmy.html">Весь прейскурант</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec gift on-dark" aria-labelledby="gift-h">
+  <div class="wrap grid">
+    <div class="ph r45 fold">{img("amber", "Флакон с маслом в мягком свете", "(min-width: 1024px) 40vw, 100vw")}</div>
+    <div class="txt-col">
+      <p class="it">Подарок</p>
+      <h2 class="h2" id="gift-h">Сертификат в&nbsp;Refresh space</h2>
+      <p class="txt">Подарочный сертификат — приятный и полезный подарок на любой повод: любимым, подругам, родственникам и коллегам.</p>
+      <ul class="gift-types">
+        <li><span>СПА для себя</span><span>от 7 000 ₽</span></li>
+        <li><span>На сумму</span><span>3 000 — 15 000 ₽</span></li>
+        <li><span>СПА для двоих</span><span>от 7 000 ₽</span></li>
+      </ul>
+      <div class="actions">
+        <a class="btn btn-gold" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
+        <a class="btn btn-line" href="sertifikaty.html">Условия</a>
+      </div>
+    </div>
+  </div>
+</section>'''
+    page("index.html", "Массаж у метро Перово — салон Refresh space, Москва",
+         "Массажный салон Refresh space у м. Перово: классический, расслабляющий, спортивный массаж, массаж лица и спа-программы для двоих. Ежедневно 09:00–23:00. Онлайн-запись.",
+         body, schema=True)
+
+
+def build_programs():
+    toc = "".join(f'<a href="#{gid}">{title}</a>' for gid, title, _, _ in GROUPS)
+    groups = []
+    for gid, title, note, rows in GROUPS:
+        n = f'<p class="pgroup-note">{note}</p>' if note else ""
+        groups.append(f'''<section class="pgroup" id="{gid}" aria-labelledby="{gid}-h">
+  <div class="pgroup-head"><h2 class="h3" id="{gid}-h">{title}</h2></div>
+  {n}{price_rows(rows)}
+</section>''')
+    body = phead("Массаж и СПА", "Программы и&nbsp;цены",
+                 "Цены актуальны на ноябрь 2026. Свободное время и запись — в онлайн-записи.") + f'''
+<section class="sec" style="padding-top:0" aria-label="Прейскурант">
+  <div class="wrap">
+    {ph("flowers", "Массаж горячими камнями", "r219", "100vw", "prog-banner", pos="50% 60%")}
+    <div class="grid">
+      <aside class="prog-aside" aria-label="Разделы">
+        <nav class="toc">{toc}<a class="btn btn-pine toc-cta" href="{YC}" {EXT}>Записаться онлайн</a></nav>
+      </aside>
+      <div class="prog-list">{"".join(groups)}</div>
+    </div>
+  </div>
+</section>
+<section class="sec-tight on-dark" aria-labelledby="help-h">
+  <div class="wrap callout">
+    <div><h2 class="h2" id="help-h">Поможем выбрать</h2>
+      <p class="txt">Позвоните или напишите — подскажем программу и свободное время.</p></div>
+    <div class="actions">
+      <a class="btn btn-gold num" href="{TEL}">{PHONE}</a>
+      <a class="btn btn-line" href="{WA}" {EXT}>Написать в WhatsApp</a>
+    </div>
+  </div>
+</section>'''
+    page("programmy.html", "Программы и цены на массаж — Refresh space, Перово",
+         "Цены на классический, расслабляющий, антицеллюлитный, лимфодренажный и спортивный массаж, массаж лица и спа-программы для двоих у м. Перово.",
+         body)
+
+
+def build_certs():
+    formats = [
+        ("stones", "Камни для массажа на спине гостя", "СПА для себя",
+         "Спа-программа для одного гостя: «Сияние», «Нежность», «Полное преображение» или «Экспресс-восстановление».", "от 7 000 ₽", None),
+        ("towels", "Свёрнутые полотенца и свечи", "Номинал",
+         "Сертификат на сумму — гость сам выберет массаж или программу.", "3 000 · 5 000 · 8 000 · 10 000 · 15 000 ₽", None),
+        ("room", "Кабинет с двумя кушетками", "СПА для двоих",
+         "Парный массаж 60 или 90 минут и программы для двоих «Баланс», «Гармония», «Экспресс-восстановление».", "от 7 000 ₽", "28% 50%"),
+    ]
+    cols = "".join(f'''<article class="format">
+  <div class="ph r45 fold">{img(n, alt, "(min-width: 700px) 33vw, 100vw", pos=pos)}</div>
+  <h2 class="h3">{t}</h2>
+  <p>{d}</p>
+  <p class="from">{p}</p>
+  <a class="btn btn-pine" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
+</article>''' for n, alt, t, d, p, pos in formats)
+    terms = [
+        "подарочный сертификат в СПА-студию действителен в течение 6 (шести) месяцев с даты покупки;",
+        "подарочный сертификат не подлежит возврату и обмену на денежные средства;",
+        "при реализации подарочного сертификата общей стоимостью ниже его номинала разница в денежном эквиваленте не компенсируется;",
+        "при выборе услуги на сумму, большую номинала, владелец сертификата должен доплатить разницу;",
+        "бронирование времени для прохождения процедур по подарочному сертификату происходит по предварительной записи, по контактному телефону студии;",
+        "действие сертификата не распространяется на услуги по акциям и скидкам.",
+    ]
+    body = phead("Подарок, который запомнится", "Подарочные сертификаты",
+                 "Подарочный сертификат в СПА — прекрасный и полезный подарок на все случаи жизни. Его можно подарить любимым, подругам, родственникам и коллегам.") + f'''
+<section class="sec" style="padding-top:0" aria-label="Форматы сертификатов">
+  <div class="wrap">
+    <div class="formats">{cols}</div>
+  </div>
+</section>
+<section class="sec" style="padding-top:0" aria-labelledby="paper-h">
+  <div class="wrap">
+    <div class="paper fold">
+      <h2 class="h2" id="paper-h">Бумажный сертификат</h2>
+      <div>
+        <p class="txt">Заказать бумажный подарочный СПА-сертификат можно, позвонив по телефону студии или оставив заявку.</p>
+        <div class="actions">
+          <a class="btn btn-pine" href="kontakty.html?cert=1#form">Оставить заявку</a>
+          <a class="btn btn-line num" href="{TEL}">{PHONE}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec on-dark" aria-labelledby="terms-h">
+  <div class="wrap">
+    <h2 class="h2" id="terms-h">Условия действия</h2>
+    <ul class="terms">{"".join(f"<li>{t}</li>" for t in terms)}</ul>
+  </div>
+</section>'''
+    page("sertifikaty.html", "Подарочный сертификат на массаж и СПА — Refresh space, Перово",
+         "Подарочные сертификаты на массаж и спа-программы у м. Перово: СПА для себя, для двоих и на сумму от 3 000 ₽. Электронный и бумажный сертификат.",
+         body)
+
+
+def build_about():
+    body = phead("О нас", "Refresh space",
+                 "Массажный салон у метро Перово. Открыты каждый день с 9 утра до 11 вечера.") + f'''
+<section class="sec" style="padding-top:0" aria-label="О салоне">
+  <div class="wrap">
+    {ph("ritual", "Масла и свеча перед сеансом", "r219", "100vw", "about-wide", pos="50% 45%")}
+    <div class="grid about-intro">
+      <div class="col-a"><p class="lead-it">Место, где можно выдохнуть и&nbsp;вернуть себе силы.</p></div>
+      <div class="col-b">
+        <dl class="facts" style="margin-top:0">
+          <div><dt>Массаж тела</dt><dd>Классический, расслабляющий, антицеллюлитный, лимфодренажный, спортивный, медовый, массаж стоп</dd></div>
+          <div><dt>Массаж лица</dt><dd>Классический, скульптурный, anti-age, буккальные техники</dd></div>
+          <div><dt>СПА-программы</dt><dd>Для себя и для двоих: фитобочка, скрабы, обёртывания, парафин, ароматерапия</dd></div>
+          <div><dt>Где</dt><dd>{ADDR_FULL}, м. Перово</dd></div>
+          <div><dt>Когда</dt><dd>Ежедневно 09:00–23:00</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec" style="padding-top:0" aria-label="Атмосфера">
+  <div class="wrap pair">
+    <figure>{ph("oil", "Капля масла в ладони", "r45", "(min-width: 700px) 66vw, 100vw")}<figcaption class="cap">Тёплое масло и спокойный свет</figcaption></figure>
+    <figure>{ph("forearm", "Мастер массирует руку гостя", "r45", "(min-width: 700px) 33vw, 100vw")}<figcaption class="cap">Внимание к деталям</figcaption></figure>
+  </div>
+</section>'''
+    page("o-nas.html", "О салоне Refresh space — массаж у метро Перово",
+         "Refresh space — массажный салон у м. Перово, 2-я Владимирская ул., 12 к2. Массаж тела и лица, спа-программы для одного и двоих. Ежедневно 09:00–23:00.",
+         body)
+
+
+def build_gallery():
+    items = [
+        ("room", "Кабинет с двумя кушетками", "w8", None),
+        ("window", "Кушетка у окна", "w4", None),
+        ("towels", "Свёрнутые полотенца и свечи", "w4", None),
+        ("ritual", "Масла и свеча перед сеансом", "w8", None),
+        ("stones", "Массаж горячими камнями", "w6", None),
+        ("bottle", "Масло и сухоцветы у окна", "w6", None),
+        ("jar", "Масло с цветами", "w8", None),
+        ("touch", "Руки мастера", "w4", None),
+    ]
+    figs = []
+    for n, alt, w, pos in items:
+        ratio = "r32" if w == "w8" else "r45"
+        figs.append(f'''<figure class="{w}"><button type="button" data-full="img/{n}-1800.webp" aria-label="Открыть фото: {escape(alt)}">
+  {ph(n, alt, ratio, "(min-width: 700px) 60vw, 100vw", pos=pos)}</button><figcaption class="cap">{alt}</figcaption></figure>''')
+    body = phead("Атмосфера", "Галерея",
+                 "Временная подборка: фотографии нашего салона появятся здесь после съёмки.") + f'''
+<section class="sec" style="padding-top:0" aria-label="Фотографии">
+  <div class="wrap"><div class="gal">{"".join(figs)}</div></div>
+</section>
+<dialog class="lb" id="lb" aria-label="Просмотр фото">
+  <img src="" alt="">
+  <button class="lb-x" type="button" aria-label="Закрыть">✕</button>
+  <button class="lb-nav lb-prev" type="button" aria-label="Предыдущее фото">‹</button>
+  <button class="lb-nav lb-next" type="button" aria-label="Следующее фото">›</button>
+</dialog>'''
+    page("galereya.html", "Галерея — массажный салон Refresh space, Перово",
+         "Фотографии массажного салона Refresh space у метро Перово.", body)
+
+
+def build_contacts():
+    body = phead("Удобным способом", "Контакты студии") + f'''
+<section class="sec" style="padding-top:0" aria-label="Контакты и заявка">
+  <div class="wrap contact-grid">
+    <dl>
+      <div class="crow"><dt>Телефон</dt><dd><a class="big num" href="{TEL}">{PHONE}</a></dd></div>
+      <div class="crow"><dt>Адрес</dt><dd>{ADDR_FULL}<br><span class="muted">м. Перово</span></dd></div>
+      <div class="crow"><dt>Режим работы</dt><dd>Ежедневно 09:00–23:00</dd></div>
+      <div class="crow"><dt>Мессенджеры</dt><dd class="links">
+        <a href="{WA}" {EXT}>WhatsApp</a><a href="{TG}" {EXT}>Telegram @RSmassage</a><a href="{MAX}" {EXT}>Max</a></dd></div>
+      <div class="crow"><dt>Социальные сети</dt><dd class="links">
+        <a href="{VK}" {EXT}>ВКонтакте</a><a href="{TG_CHANNEL}" {EXT}>Telegram-канал</a></dd></div>
+      <div class="crow"><dt>Почта</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></div>
+    </dl>
+    <form class="form-box fold" id="form" novalidate aria-labelledby="form-h">
+      <h2 class="h3" id="form-h">Оставить заявку</h2>
+      <p class="small">Мы перезвоним и подберём удобное время.</p>
+      <div class="field"><label for="f-name">Ваше имя</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required placeholder="Как к вам обращаться"></div>
+      <div class="field"><label for="f-phone">Телефон</label>
+        <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+7 900 000-00-00"></div>
+      <label class="check"><input type="checkbox" name="cert"> У меня есть подарочный сертификат</label>
+      <label class="check"><input type="checkbox" name="agree" required> <span>Согласен(на) на обработку персональных данных по <a href="politika.html">политике конфиденциальности</a></span></label>
+      <p class="form-err" role="alert" aria-live="polite"></p>
+      <button class="btn btn-gold" type="submit">Отправить в WhatsApp</button>
+      <p class="form-alt">Откроется WhatsApp с готовым сообщением. Удобнее позвонить? <a class="num" href="{TEL}">{PHONE}</a></p>
+    </form>
+  </div>
+</section>
+<section class="sec-tight on-dark" aria-labelledby="pay-h">
+  <div class="wrap">
+    <h2 class="h3" id="pay-h" style="margin-bottom:28px">Способы оплаты</h2>
+    <ul class="pay">
+      <li><b>Наличными</b>в салоне</li>
+      <li><b>Переводом</b>по номеру телефона</li>
+      <li><b>СБП</b>по QR-коду</li>
+      <li><b>Банк</b><span class="tb">{SVG["tbank"]}Т-Банк</span></li>
+    </ul>
+  </div>
+</section>
+<section class="sec" aria-labelledby="map-h">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:0"><h2 class="h2" id="map-h">Как нас найти</h2>
+      <div class="actions"><a class="btn btn-pine" href="{MAP_ROUTE}" {EXT}>Построить маршрут</a></div></div>
+    <div class="map">
+      <iframe src="{MAP_EMBED}" title="Refresh space на Яндекс Картах" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <button class="map-shield" type="button" aria-label="Включить управление картой"><span>Нажмите, чтобы двигать карту</span></button>
+    </div>
+  </div>
+</section>'''
+    page("kontakty.html", "Контакты — массаж у метро Перово, Refresh space",
+         f"Refresh space: {ADDR_FULL}, м. Перово. Телефон и WhatsApp {PHONE}. Ежедневно 09:00–23:00. Оплата наличными, переводом, СБП.",
+         body, schema=True)
+
+
+def build_policy():
+    body = phead("Документы", "Политика конфиден&shy;циальности") + f'''
+<section class="sec" style="padding-top:0"><div class="wrap prose">
+  <p>Настоящая политика описывает, как массажный салон Refresh space ({ADDR_FULL}; e-mail {EMAIL}) обрабатывает персональные данные посетителей сайта.</p>
+  <h2>Какие данные мы получаем</h2>
+  <p>Имя и номер телефона, которые вы сами указываете в форме заявки или сообщаете при звонке и переписке в мессенджерах.</p>
+  <h2>Зачем</h2>
+  <ul><li>чтобы связаться с вами и записать на услугу;</li><li>чтобы оформить подарочный сертификат;</li><li>чтобы ответить на ваш вопрос.</li></ul>
+  <h2>Как обрабатываются данные</h2>
+  <p>Форма на сайте не хранит данные на сервере: при отправке открывается WhatsApp с готовым сообщением, и вы сами решаете, отправлять ли его. Онлайн-запись проходит в сервисе YCLIENTS по его правилам.</p>
+  <p>Мы не передаём ваши данные третьим лицам, кроме случаев, предусмотренных законодательством Российской Федерации.</p>
+  <h2>Статистика посещений</h2>
+  <p>Сайт может использовать сервис Яндекс Метрика и файлы cookie для обезличенной статистики посещений. Вы можете отключить cookie в настройках браузера.</p>
+  <h2>Ваши права</h2>
+  <p>Вы можете в любой момент отозвать согласие на обработку персональных данных и попросить удалить их, написав на {EMAIL} или позвонив по телефону {PHONE}.</p>
+  <p class="muted small" style="margin-top:32px">Редакция от 30 ноября 2026 года.</p>
+</div></section>'''
+    page("politika.html", "Политика конфиденциальности — Refresh space",
+         "Политика обработки персональных данных массажного салона Refresh space.", body)
+
+
+def build_404():
+    body = phead("Страница не найдена", "Такой страницы нет") + f'''
+<section class="sec" style="padding-top:0"><div class="wrap actions">
+  <a class="btn btn-pine" href="index.html">На главную</a>
+  <a class="btn btn-line" href="{YC}" {EXT}>Онлайн-запись</a>
+</div></section>'''
+    page("404.html", "Страница не найдена — Refresh space", "Страница не найдена.", body)
+
+
+if __name__ == "__main__":
+    build_home(); build_programs(); build_certs(); build_about(); build_gallery(); build_contacts(); build_policy(); build_404()
+    (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf8", newline="\n")
+    (ROOT / ".nojekyll").write_text("", encoding="utf8")
+    print("ok")
