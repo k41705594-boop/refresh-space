@@ -358,28 +358,21 @@ GROUPS = [
 
 
 def build_home():
-    # направления — все цены из YCLIENTS (минимальные по разделу)
+    # три направления крупными фото — как у премиальных спа: без цен на главной, цены в «Программах»
     dirs = [
-        ("body", "hands", "Массаж тела",
-         "Классический, расслабляющий, антицеллюлитный, лимфодренажный, спортивный, медовый, массаж стоп", "от 2 000 ₽", "50% 35%"),
-        ("face", "face", "Массаж лица",
-         "Классический, скульптурный, anti-age, буккальные техники", "от 2 000 ₽", None),
-        ("combo", "touch", "Тело и лицо",
-         "Массаж спины или тела вместе с массажем лица — 80–90 минут", "5 000 ₽", None),
-        ("spa", "stones", "СПА для себя",
-         "Фитобочка, скраб, массаж, обёртывание, парафин, ароматерапия", "от 7 000 ₽", None),
-        ("duo", "room", "СПА для двоих",
-         "Парный массаж и программы для двоих, после сеанса — тёплый чай", "от 3 500 ₽ <small>за гостя</small>", "28% 50%"),
-        ("wrap", "ritual", "Обёртывания и скрабы",
-         "Лемонграсс, цитрус, манго, солевое скрабирование", "от 1 500 ₽", None),
+        ("body", "hands", "Массаж", "Классический, расслабляющий, спортивный, лимфодренажный — и массаж лица", "50% 35%"),
+        ("spa", "stones", "СПА-ритуалы", "Фитобочка, скраб, обёртывание, тёплое масло — до трёх часов только для себя", None),
+        ("duo", "room", "Для двоих", "Парные сеансы в одном кабинете и тёплый чай после", "28% 50%"),
     ]
-    def pos_style(pos):
-        return f' style="object-position:{pos}"' if pos else ""
-    rows = "".join(f'''<li><a class="dir" href="programmy.html#{gid}">
-  <span class="dir-ph"><img src="img/{pic}-thumb.webp" width="360" height="240" alt="" loading="lazy" decoding="async"{pos_style(pos)}></span>
-  <span class="dir-main"><span class="dir-t">{title}</span><span class="dir-d">{desc}</span></span>
-  <span class="dir-p">{price}</span>
-</a></li>''' for gid, pic, title, desc, price, pos in dirs)
+    tiles = "".join(f'''<li class="exp">
+  <a href="programmy.html#{gid}">
+    <span class="ph exp-ph">{img(pic, title, "(min-width: 1024px) 30vw, 100vw", pos=pos)}</span>
+    <span class="exp-n">0{i + 1}</span>
+    <span class="exp-t">{title}</span>
+    <span class="exp-d">{desc}</span>
+    <span class="exp-l">Смотреть программы</span>
+  </a>
+</li>''' for i, (gid, pic, title, desc, pos) in enumerate(dirs))
     body = f'''<section class="hero" aria-label="Refresh space">
   <picture class="hero-ph">
     {img("room", "Кабинет для массажа в тёплом свете: две кушетки, кресла, дерево", "100vw", eager=True)}
@@ -388,7 +381,7 @@ def build_home():
     <div class="hero-sheet fold on-dark">
       <p class="it">Refresh space</p>
       <h1 class="h1">Массажный салон у&nbsp;метро Перово</h1>
-      <p class="hero-meta">Массаж тела и лица, спа-программы для себя и&nbsp;для двоих</p>
+      <p class="hero-meta">{ADDR_SHORT} · <span class="nowrap">ежедневно 09:00–23:00</span></p>
       <div class="actions">
         <a class="btn btn-gold" href="{YC}" {EXT}>Выбрать программу</a>
         <a class="btn btn-line" href="sertifikaty.html">Подарить сертификат</a>
@@ -397,28 +390,17 @@ def build_home():
   </div>
 </section>
 
-<section class="facts-bar" aria-label="Коротко о салоне">
-  <div class="wrap">
-    <ul class="fbar">
-      <li><span class="clabel">Адрес</span><a href="{MAP_URL}" {EXT}>м. Перово, 2-я Владимирская, 12&nbsp;к2</a></li>
-      <li><span class="clabel">Режим работы</span><span>Ежедневно <span class="nowrap">09:00–23:00</span></span></li>
-      <li><span class="clabel">Телефон</span><a class="num" href="{TEL}">{PHONE}</a></li>
-      <li><span class="clabel">Онлайн-запись</span><a href="{YC}" {EXT}>Выбрать время</a></li>
-    </ul>
+<section class="sec intro" aria-label="О салоне">
+  <div class="wrap intro-in">
+    <p class="intro-q">Час тишины, тёплые руки мастера и&nbsp;время, которое принадлежит только вам.</p>
+    <a class="tlink caps" href="o-nas.html">О салоне</a>
   </div>
 </section>
 
-<section class="sec dirs-sec" aria-labelledby="prog-h">
+<section class="sec exps-sec" style="padding-top:0" aria-labelledby="exp-h">
   <div class="wrap">
-    <div class="dirs-head">
-      <div><p class="it">Массаж и СПА</p><h2 class="h2" id="prog-h">Программы</h2></div>
-      <p class="muted">Длительность, состав и цены всех программ — в&nbsp;прейскуранте. Свободное время видно в онлайн-записи.</p>
-    </div>
-    <ul class="dirs">{rows}</ul>
-    <div class="dirs-foot">
-      <a class="btn btn-pine" href="{YC}" {EXT}>Записаться онлайн</a>
-      <a class="tlink caps" href="programmy.html">Весь прейскурант</a>
-    </div>
+    <h2 class="sr" id="exp-h">Направления</h2>
+    <ul class="exps">{tiles}</ul>
   </div>
 </section>
 
@@ -428,14 +410,9 @@ def build_home():
     <p class="it">Подарок</p>
     <h2 class="h2" id="gift-h">Подарочные сертификаты в&nbsp;СПА</h2>
     <p class="txt">{CERT_TEXT}</p>
-    <ul class="gift-types">
-      <li><span>СПА для себя</span><span>от 7 000 ₽</span></li>
-      <li><span>Номинал</span><span>3 000 — 15 000 ₽</span></li>
-      <li><span>СПА для двоих</span><span>от 7 000 ₽</span></li>
-    </ul>
     <div class="dirs-foot">
       <a class="btn btn-gold" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
-      <a class="tlink caps" href="sertifikaty.html">Условия и форматы</a>
+      <a class="tlink caps" href="sertifikaty.html">Форматы и условия</a>
     </div>
   </div>
 </section>'''
