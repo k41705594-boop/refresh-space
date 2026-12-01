@@ -68,11 +68,16 @@ DIMS = {
     "oil": (2000, 1333), "towels": (2000, 3000), "bottle": (2000, 3000), "amber": (2000, 3053),
     "stones": (2000, 2667), "forearm": (2000, 3000), "touch": (2000, 3000), "ritual": (2000, 1334),
     "jar": (2000, 1330), "flowers": (2000, 1333), "face": (2000, 1294),
+    # фото от заказчика (Word 01.12)
+    "c-hero": (1220, 801), "c-duo": (645, 484), "c-self": (604, 482), "c-face": (600, 479),
+    "c-proc": (434, 345), "c-tea": (609, 487), "c-back": (559, 450),
 }
 
 
 def srcset(name):
-    return ", ".join(f"img/{name}-{w}.webp {w}w" for w in (720, 1200, 1800))
+    w0 = DIMS[name][0]
+    ws = [w for w in (720, 1200, 1800) if (ROOT / f"img/{name}-{w}.webp").exists()]
+    return ", ".join(f"img/{name}-{w}.webp {min(w, w0)}w" for w in ws)
 
 
 def img(name, alt, sizes="100vw", eager=False, pos=None):
@@ -234,6 +239,21 @@ WELCOME_HEAD = ('<script>try{if(!localStorage.getItem("rs-welcome")&&!/nowelcome
                 '{document.documentElement.classList.add("wl");localStorage.setItem("rs-welcome","1")}}catch(e){}</script>\n')
 
 
+def yc_widget(html):
+    """Ссылкам на YCLIENTS добавляем класс ms_booking и data-url — их подхватывает виджет записи."""
+    import re
+
+    def fix(m):
+        tag = m.group(0)
+        url = re.search(r'href="([^"]+)"', tag).group(1)
+        if 'class="' in tag:
+            tag = tag.replace('class="', 'class="ms_booking ', 1)
+        else:
+            tag = tag.replace('<a ', '<a class="ms_booking" ', 1)
+        return tag.replace('href=', f'data-url="{url}" href=', 1)
+    return re.sub(r'<a [^>]*href="https://(?:n1883916|o15645)\.yclients\.ru[^"]*"[^>]*>', fix, html)
+
+
 def ver(rel):
     """Метка версии файла: после правок браузер сразу берёт свежий файл, а не старый из кэша."""
     import hashlib
@@ -279,11 +299,13 @@ def page(file, title, desc, body, schema=False):
   <p>Сайт использует файлы cookie. <a href="politika.html">Подробнее</a></p>
   <button class="btn btn-gold" type="button">Хорошо</button>
 </div>
+<script>var yWidgetSettings = {{ buttonAutoShow: false, formPosition: "right" }};</script>
+<script src="https://w1883916.yclients.com/widgetJS" charset="UTF-8" defer></script>
 <script src="js/main.js?v={ver("js/main.js")}" defer></script>
 </body>
 </html>
 '''
-    (ROOT / file).write_text(html, encoding="utf8", newline="\n")
+    (ROOT / file).write_text(yc_widget(html), encoding="utf8", newline="\n")
 
 
 def phead(it, h1, lead=""):
@@ -402,17 +424,42 @@ def welcome_block():
 '''
 
 
+YC_SUBS = "https://o15645.yclients.ru/subscriptions"
+
+ABOUT_TEXT = [
+    "Мы помогаем перезагрузиться, снять напряжение и вернуть телу лёгкость с помощью расслабляющего массажа, спа-программ и бережного ухода за кожей.",
+    "Вас ждут внимательные и опытные мастера, комфортные массажные столы, мягкие махровые полотенца и приятный тёплый свет. Вы можете регулировать освещение, создавать атмосферу под своё настроение и выбрать музыку.",
+    "Мы позаботились об уюте и расслабляющей обстановке, чтобы вы могли отдохнуть душой и телом. Запишитесь на первый сеанс, чтобы замедлиться и позаботиться о себе.",
+]
+
+# страницы направлений: (файл, заголовок, фото, курсив, разделы прейскуранта)
+CATEGORY_PAGES = [
+    ("spa-dlya-sebya.html", "СПА для себя", "c-self", "Время только для себя", ["spa"]),
+    ("spa-dlya-dvoih.html", "СПА для двоих", "c-duo", "Вдвоём", ["duo"]),
+    ("massazh-lica.html", "Массаж лица", "c-face", "Уход и лифтинг", ["face", "combo"]),
+    ("spa-procedury.html", "СПА-процедуры", "c-proc", "Обёртывания, скрабы и дополнения", ["wrap", "extra"]),
+    ("massazh.html", "Массаж", "c-back", "Классический, расслабляющий, спортивный", ["body", "morning"]),
+]
+
+
 def build_home():
-    picks = [
-        ("Классический массаж", "Снимает усталость и напряжение.", "60 мин", "3 500 ₽"),
-        ("Расслабляющий массаж", "Снимает физическое и нервное напряжение.", "60 мин", "3 500 ₽"),
-        ("Массаж лица скульптурный", "", "50 мин", "3 500 ₽"),
-        ("СПА «Нежность»", "Массаж тела и лица, обёртывание, парафин, ароматерапия.", "2 ч", "8 400 ₽"),
-        ("Релакс для двоих", "Массаж с аромамаслом, после — тёплый чай. Цена за гостя.", "60 мин", "3 500 ₽"),
+    tiles = [
+        ("spa-dlya-sebya.html", "c-self", "Спа — для себя", False),
+        ("spa-dlya-dvoih.html", "c-duo", "Спа — для двоих", False),
+        ("massazh-lica.html", "c-face", "Массаж лица", False),
+        ("spa-procedury.html", "c-proc", "СПА-процедуры", False),
+        ("massazh.html", "c-back", "Массаж", False),
+        (YC, "c-tea", "Собери свою программу", True),
     ]
+    tiles_html = "".join(
+        f'''<li class="ses"><a href="{href}"{(" " + EXT) if ext else ""}>
+  <span class="ph ses-ph">{img(pic, title, "(min-width: 1024px) 30vw, 50vw")}</span>
+  <span class="ses-t">{title}</span>
+</a></li>''' for href, pic, title, ext in tiles)
+    about = "".join(f"<p>{t}</p>" for t in ABOUT_TEXT)
     body = f'''<section class="hero" aria-label="Refresh space">
   <picture class="hero-ph">
-    {img("room", "Кабинет для массажа в тёплом свете: две кушетки, кресла, дерево", "100vw", eager=True)}
+    {img("c-hero", "Массаж в спокойной обстановке с тёплым светом свечей", "100vw", eager=True, pos="60% 40%")}
   </picture>
   <div class="wrap hero-wrap">
     <div class="hero-sheet fold on-dark">
@@ -421,54 +468,39 @@ def build_home():
       <p class="hero-meta"><a href="{MAP_URL}" {EXT}>{ADDR_SHORT}</a><br>Ежедневно 09:00–23:00</p>
       <div class="actions">
         <a class="btn btn-gold" href="{YC}" {EXT}>Выбрать программу</a>
-        <a class="btn btn-line btn-alt" href="sertifikaty.html">Подарить сертификат</a>
       </div>
     </div>
   </div>
 </section>
 
-<section class="sec prog-home" aria-labelledby="prog-h">
-  <div class="wrap grid">
-    <div class="sticky">{ph("hands", "Руки мастера во время массажа спины", "r45", "(min-width: 1024px) 40vw, 100vw", pos="50% 35%")}</div>
-    <div class="list">
-      <div class="sec-head"><h2 class="h2" id="prog-h">Программы<br>и цены</h2>
-        <a class="tlink caps" href="programmy.html">Все программы</a></div>
-      {price_rows(picks)}
-      <div class="actions">
-        <a class="btn btn-pine" href="{YC}" {EXT}>Выбрать время онлайн</a>
-        <a class="btn btn-line btn-alt" href="programmy.html">Весь прейскурант</a>
-      </div>
-    </div>
+<section class="buy" aria-label="Сертификаты и абонементы">
+  <div class="wrap buy-in">
+    <a class="btn btn-gold btn-wide" href="{YC_CERT}" {EXT}>Купить сертификат</a>
+    <a class="btn btn-gold btn-wide" href="{YC_SUBS}" {EXT}>Купить абонемент</a>
   </div>
 </section>
 
-<section class="sec gift on-dark" aria-labelledby="gift-h">
-  <div class="wrap grid">
-    <div class="ph r45 fold">{img("amber", "Флакон с маслом в мягком свете", "(min-width: 1024px) 40vw, 100vw")}</div>
-    <div class="txt-col">
-      <p class="it">Подарок</p>
-      <h2 class="h2" id="gift-h">Подарочные сертификаты в&nbsp;СПА</h2>
-      <p class="txt">{CERT_TEXT}</p>
-      <ul class="gift-types">
-        <li><span>СПА для себя</span><span>от 7 000 ₽</span></li>
-        <li><span>На сумму</span><span>3 000 — 15 000 ₽</span></li>
-        <li><span>СПА для двоих</span><span>от 7 000 ₽</span></li>
-      </ul>
-      <div class="actions">
-        <a class="btn btn-gold" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
-        <a class="btn btn-line btn-alt" href="sertifikaty.html">Условия</a>
-      </div>
-    </div>
+<section class="sec about-home" aria-labelledby="about-h">
+  <div class="wrap about-home-in">
+    <div><p class="it">О нас</p><h2 class="h2" id="about-h">Refresh space</h2></div>
+    <div class="about-home-txt">{about}</div>
+  </div>
+</section>
+
+<section class="sec sessions" style="padding-top:0" aria-labelledby="ses-h">
+  <div class="wrap">
+    <h2 class="h2 ses-h" id="ses-h">Какой сеанс выберешь ты?</h2>
+    <ul class="sess">{tiles_html}</ul>
   </div>
 </section>
 
 <section class="sec visit" aria-labelledby="visit-h">
   <div class="wrap visit-in">
     <div class="visit-l">
-      <p class="it">О салоне</p>
-      <h2 class="h2" id="visit-h">Refresh space</h2>
-      <p class="visit-txt">Массажный салон у метро Перово. Массаж тела и лица, спа-программы для себя и&nbsp;для двоих — каждый день с&nbsp;9 утра до&nbsp;11 вечера.</p>
-      <a class="tlink caps" href="o-nas.html">Подробнее о салоне</a>
+      <p class="it">Ждём вас</p>
+      <h2 class="h2" id="visit-h">Как нас найти</h2>
+      <p class="visit-txt">Массажный салон у метро Перово. Работаем каждый день с&nbsp;9 утра до&nbsp;11 вечера.</p>
+      <a class="tlink caps" href="kontakty.html">Все контакты</a>
     </div>
     <ul class="visit-r">
       <li><span class="clabel">Адрес</span><a href="{MAP_URL}" {EXT}>м. Перово, 2-я Владимирская ул., 12&nbsp;к2</a></li>
@@ -479,8 +511,34 @@ def build_home():
   </div>
 </section>{reviews_block()}'''
     page("index.html", "Массаж у метро Перово — салон Refresh space, Москва",
-         "Массажный салон Refresh space у м. Перово: классический, расслабляющий, спортивный массаж, массаж лица и спа-программы для двоих. Ежедневно 09:00–23:00. Онлайн-запись.",
+         "Массажный салон Refresh space у м. Перово: массаж, массаж лица, спа-программы для себя и для двоих. Ежедневно 09:00–23:00. Онлайн-запись.",
          body, schema=True)
+
+
+def build_categories():
+    groups = {gid: (title, note, rows) for gid, title, note, rows in GROUPS}
+    for file, title, pic, it, gids in CATEGORY_PAGES:
+        parts = []
+        for gid in gids:
+            gtitle, note, rows = groups[gid]
+            n = f'<p class="pgroup-note">{note}</p>' if note else ""
+            head = f'<div class="pgroup-head"><h2 class="h3">{gtitle}</h2></div>' if len(gids) > 1 else ""
+            parts.append(f'<section class="pgroup" id="{gid}">{head}{n}{price_rows(rows)}</section>')
+        body = phead(it, title) + f'''
+<section class="sec" style="padding-top:0" aria-label="Услуги и цены">
+  <div class="wrap grid cat">
+    <div class="cat-ph">{ph(pic, title, "r45", "(min-width: 1024px) 35vw, 100vw")}</div>
+    <div class="cat-list">
+      {"".join(parts)}
+      <div class="actions cat-actions">
+        <a class="btn btn-gold" href="{YC}" {EXT}>Записаться онлайн</a>
+        <a class="btn btn-line btn-alt" href="programmy.html">Все программы и цены</a>
+      </div>
+    </div>
+  </div>
+</section>'''
+        page(file, f"{title} — Refresh space, массаж у метро Перово",
+             f"{title} в салоне Refresh space у м. Перово: услуги, длительность и цены. Онлайн-запись.", body)
 
 
 def build_programs():
@@ -741,7 +799,7 @@ def build_404():
 
 
 if __name__ == "__main__":
-    build_home(); build_programs(); build_certs(); build_about(); build_gallery(); build_contacts(); build_policy(); build_404()
+    build_home(); build_categories(); build_programs(); build_certs(); build_about(); build_gallery(); build_contacts(); build_policy(); build_404()
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf8", newline="\n")
     (ROOT / ".nojekyll").write_text("", encoding="utf8")
     print("ok")
