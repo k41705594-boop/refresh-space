@@ -162,23 +162,13 @@ def footer():
     <div class="ftr-grid">
       <a class="ftr-brand" href="index.html">
         <img src="img/logo-disc.png" width="64" height="64" alt="" loading="lazy">
-        <span class="brand-t"><span class="brand-n">Refresh space</span><span class="brand-s">массажный салон у метро Перово</span></span>
+        <span class="brand-t"><span class="brand-n">Refresh space</span><span class="brand-s">массажный салон</span></span>
       </a>
       <nav class="ftr-nav" aria-label="Меню в подвале">{links}</nav>
       <div class="ftr-side">
         <a href="politika.html">Политика конфиденциальности</a>
         {soc_links()}
       </div>
-    </div>
-    <div class="ftr-c">
-      <a class="num" href="{TEL}">{PHONE}</a>
-      <span>м. Перово, {ADDR_SHORT}</span>
-      <span>Ежедневно 09:00–23:00</span>
-      <a href="mailto:{EMAIL}">{EMAIL}</a>
-    </div>
-    <div class="ftr-bot">
-      <span>© 2026 Refresh space</span>
-      <a class="blink" href="{BLINK}" {EXT}>Сайт — BLINK</a>
     </div>
   </div>
 </footer>
