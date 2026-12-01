@@ -3,6 +3,20 @@
   'use strict';
   var body = document.body;
 
+  /* ---- приветственный экран: один раз, закрывается кнопкой, кликом мимо или Esc ---- */
+  var wl = document.getElementById('welcome');
+  if (wl && document.documentElement.classList.contains('wl')) {
+    var closeWl = function () {
+      if (wl.classList.contains('is-leaving')) return;
+      wl.classList.add('is-leaving');
+      setTimeout(function () { document.documentElement.classList.remove('wl'); wl.remove(); }, 700);
+    };
+    wl.querySelector('.welcome-go').addEventListener('click', closeWl);
+    wl.addEventListener('click', function (e) { if (!e.target.closest('.welcome-in')) closeWl(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWl(); });
+    wl.querySelector('.welcome-go').focus({ preventScroll: true });
+  } else if (wl) { wl.remove(); }
+
   /* ---- мобильное меню ---- */
   var btn = document.querySelector('.hdr-menu');
   var menu = document.getElementById('menu');

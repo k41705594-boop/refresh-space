@@ -28,6 +28,9 @@ MAP_ROUTE = "https://yandex.ru/maps/?rtext=~" + "Москва, 2-я Владим
 MAP_EMBED = "https://yandex.ru/map-widget/v1/?text=" + "Москва%2C%202-я%20Владимирская%20улица%2C%2012к2" + "&z=16"
 BLINK = "https://блинк.site"
 
+# Приветственный экран при первом визите на главную. Выключить: WELCOME = False и пересобрать.
+WELCOME = True
+
 NAV = [
     ("index.html", "Главная"),
     ("programmy.html", "Программы"),
@@ -226,6 +229,11 @@ SCHEMA = {
 }
 
 
+# показываем экран один раз: отметка ставится сразу, до отрисовки страницы
+WELCOME_HEAD = ('<script>try{if(!localStorage.getItem("rs-welcome")&&!/nowelcome/.test(location.search))'
+                '{document.documentElement.classList.add("wl");localStorage.setItem("rs-welcome","1")}}catch(e){}</script>\n')
+
+
 def ver(rel):
     """Метка версии файла: после правок браузер сразу берёт свежий файл, а не старый из кэша."""
     import hashlib
@@ -233,6 +241,7 @@ def ver(rel):
 
 
 def page(file, title, desc, body, schema=False):
+    show_welcome = WELCOME and file == "index.html"
     ld = ""
     if schema:
         ld = '<script type="application/ld+json">' + json.dumps(SCHEMA, ensure_ascii=False) + "</script>\n"
@@ -258,10 +267,10 @@ def page(file, title, desc, body, schema=False):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Jost:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/style.css?v={ver("css/style.css")}">
-{ld}<!-- Яндекс Метрика: счётчик вставляется сюда при запуске сайта -->
+{WELCOME_HEAD if show_welcome else ""}{ld}<!-- Яндекс Метрика: счётчик вставляется сюда при запуске сайта -->
 </head>
 <body>
-{header(file)}
+{welcome_block() if show_welcome else ""}{header(file)}
 <main id="main">
 {body}
 </main>
@@ -363,6 +372,36 @@ GROUPS = [
 ]
 
 
+# Отзывы: только настоящие, с разрешения клиента. Формат: ("Текст отзыва", "Имя, источник").
+# Пока список пуст — блок на сайте не показывается.
+REVIEWS = []
+
+
+def reviews_block():
+    if not REVIEWS:
+        return ""
+    items = "".join(f'<li class="rev"><p class="rev-t">«{escape(t)}»</p><p class="rev-a">{escape(a)}</p></li>' for t, a in REVIEWS)
+    return f'''
+<section class="sec reviews" aria-labelledby="rev-h">
+  <div class="wrap"><p class="it">Отзывы</p><h2 class="h2" id="rev-h">Что говорят гости</h2>
+    <ul class="revs">{items}</ul></div>
+</section>'''
+
+
+def welcome_block():
+    return f'''<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="Добро пожаловать в Refresh space">
+  <div class="welcome-ph" aria-hidden="true">{img("room", "", "100vw")}</div>
+  <div class="welcome-in">
+    <img class="welcome-logo" src="img/logo-disc.png" width="96" height="96" alt="">
+    <p class="welcome-n">Refresh space</p>
+    <p class="welcome-s">Место, где можно выдохнуть</p>
+    <button class="btn btn-gold welcome-go" type="button">Войти</button>
+    <a class="welcome-book" href="{YC}" {EXT}>Сразу к онлайн-записи</a>
+  </div>
+</div>
+'''
+
+
 def build_home():
     picks = [
         ("Классический массаж", "Снимает усталость и напряжение.", "60 мин", "3 500 ₽"),
@@ -382,7 +421,7 @@ def build_home():
       <p class="hero-meta"><a href="{MAP_URL}" {EXT}>{ADDR_SHORT}</a><br>Ежедневно 09:00–23:00</p>
       <div class="actions">
         <a class="btn btn-gold" href="{YC}" {EXT}>Выбрать программу</a>
-        <a class="btn btn-line" href="sertifikaty.html">Подарить сертификат</a>
+        <a class="btn btn-line btn-alt" href="sertifikaty.html">Подарить сертификат</a>
       </div>
     </div>
   </div>
@@ -397,7 +436,7 @@ def build_home():
       {price_rows(picks)}
       <div class="actions">
         <a class="btn btn-pine" href="{YC}" {EXT}>Выбрать время онлайн</a>
-        <a class="btn btn-line" href="programmy.html">Весь прейскурант</a>
+        <a class="btn btn-line btn-alt" href="programmy.html">Весь прейскурант</a>
       </div>
     </div>
   </div>
@@ -417,11 +456,28 @@ def build_home():
       </ul>
       <div class="actions">
         <a class="btn btn-gold" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
-        <a class="btn btn-line" href="sertifikaty.html">Условия</a>
+        <a class="btn btn-line btn-alt" href="sertifikaty.html">Условия</a>
       </div>
     </div>
   </div>
-</section>'''
+</section>
+
+<section class="sec visit" aria-labelledby="visit-h">
+  <div class="wrap visit-in">
+    <div class="visit-l">
+      <p class="it">О салоне</p>
+      <h2 class="h2" id="visit-h">Refresh space</h2>
+      <p class="visit-txt">Массажный салон у метро Перово. Массаж тела и лица, спа-программы для себя и&nbsp;для двоих — каждый день с&nbsp;9 утра до&nbsp;11 вечера.</p>
+      <a class="tlink caps" href="o-nas.html">Подробнее о салоне</a>
+    </div>
+    <ul class="visit-r">
+      <li><span class="clabel">Адрес</span><a href="{MAP_URL}" {EXT}>м. Перово, 2-я Владимирская ул., 12&nbsp;к2</a></li>
+      <li><span class="clabel">Режим работы</span><span>Ежедневно <span class="nowrap">09:00–23:00</span></span></li>
+      <li><span class="clabel">Телефон</span><a class="num" href="{TEL}">{PHONE}</a></li>
+      <li><span class="clabel">Онлайн-запись</span><a href="{YC}" {EXT}>Выбрать время</a></li>
+    </ul>
+  </div>
+</section>{reviews_block()}'''
     page("index.html", "Массаж у метро Перово — салон Refresh space, Москва",
          "Массажный салон Refresh space у м. Перово: классический, расслабляющий, спортивный массаж, массаж лица и спа-программы для двоих. Ежедневно 09:00–23:00. Онлайн-запись.",
          body, schema=True)
