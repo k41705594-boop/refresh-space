@@ -274,7 +274,9 @@ def page(file, title, desc, body, schema=False):
 <meta name="description" content="{escape(desc)}">
 <!-- До оплаты и запуска сайт закрыт от индексации. При запуске: убрать noindex, обновить robots.txt и sitemap. -->
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1E3B38">
+<meta name="theme-color" content="#3B6451">
+<!-- сайт всегда светлый: просим браузер телефона не перекрашивать его в тёмную тему -->
+<meta name="color-scheme" content="only light">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Refresh space">
