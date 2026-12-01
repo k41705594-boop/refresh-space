@@ -12,6 +12,8 @@
   --muted: #56625F;
   --line: #C9CEC6;
   --line-d: #36524E;
+  --brand: #3B6451;      /* цвет заказчика: шапка, подвал, кнопки, круглая кнопка записи */
+  --brand-h: #34594A;
   --gold: #C9A66B;       /* только на зелёном */
   --gold-h: #D8BA84;
   --gold-t: #7A5C2A;     /* золотой текст на светлом */
@@ -24,11 +26,11 @@
   --gut: clamp(20px, 4vw, 56px);
   --max: 1280px;
   --sec: clamp(56px, 9vw, 136px);
-  --stick: 60px;          /* высота закреплённой части шапки */
+  --stick: 94px;          /* высота закреплённой шапки целиком */
   --fold: 22px;
 }
 @media (min-width: 1180px) {
-  :root { --stick: 76px; --fold: 34px; }
+  :root { --stick: 116px; --fold: 34px; }
 }
 
 /* ---------- база ---------- */
@@ -105,10 +107,13 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
   border: 1px solid transparent; border-radius: 0; cursor: pointer;
   transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
-.btn-gold { background: var(--gold); color: var(--pine-deep); }
-.btn-gold:hover { background: var(--gold-h); }
-.btn-pine { background: var(--pine); color: var(--on-d); }
-.btn-pine:hover { background: var(--logo); }
+.btn-gold, .btn-pine { background: var(--brand); color: #fff; }
+.btn-gold:hover, .btn-pine:hover { background: var(--brand-h); }
+/* на тёмно-зелёных блоках кнопке нужна тонкая светлая кромка, чтобы не сливалась */
+.on-dark .btn-gold, .on-dark .btn-pine, .form-box .btn-gold, .dlg .btn-gold { box-shadow: inset 0 0 0 1px rgba(237, 235, 227, .35); }
+/* в шапке того же цвета кнопка светлая */
+.hdr .btn-gold { background: var(--on-d); color: var(--brand); }
+.hdr .btn-gold:hover { background: #fff; }
 .btn-line { background: transparent; border-color: currentColor; }
 .btn-line:hover { background: rgba(30, 59, 56, .08); }
 .on-dark .btn-line:hover { background: rgba(237, 235, 227, .1); }
@@ -140,8 +145,8 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
 .on-dark .cap { color: var(--on-d-m); }
 
 /* ---------- шапка ---------- */
-.hdr { position: sticky; top: -34px; z-index: 50; color: var(--on-d); }
-.hdr-top { background: var(--pine-deep); }
+.hdr { position: sticky; top: 0; z-index: 50; color: var(--on-d); }
+.hdr-top { background: var(--brand); border-bottom: 1px solid rgba(237, 235, 227, .12); }
 .hdr-top-in { display: flex; align-items: center; gap: 10px; height: 34px; font-size: 12px; letter-spacing: .02em; color: var(--on-d-m); white-space: nowrap; }
 .hdr-top-in a { text-decoration: none; color: var(--on-d); }
 .hdr-top-in a:hover { color: var(--gold-h); }
@@ -152,9 +157,10 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
 .hdr-addr { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .d-only { display: none; }
 @media (max-width: 379px) { .hdr-top-in .soc { display: none; } }
-.hdr-main { background: var(--pine); border-bottom: 1px solid rgba(201, 166, 107, .22); transition: box-shadow .3s ease; }
+.hdr-main { background: var(--brand); border-bottom: 1px solid rgba(201, 166, 107, .22); transition: box-shadow .3s ease; }
 .hdr.is-scrolled .hdr-main { box-shadow: 0 10px 30px rgba(21, 43, 41, .22); }
-.hdr-in { display: flex; align-items: center; gap: 16px; height: var(--stick); }
+.hdr-in { display: flex; align-items: center; gap: 16px; height: 60px; }
+@media (min-width: 1180px) { .hdr-in { height: 76px; } }
 
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; min-width: 0; }
 .brand img { width: 40px; height: 40px; flex: none; }
@@ -194,7 +200,6 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
   .hdr-tel { margin-left: 0; }
 }
 @media (min-width: 1180px) {
-  .hdr { top: -40px; }
   .hdr-top-in { gap: 24px; height: 40px; font-size: 13px; }
   .hdr-top-in .sep { height: 14px; }
   .hdr-top-in .soc a { width: 36px; height: 36px; }
@@ -219,7 +224,7 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
 
 /* ---------- мобильное меню ---------- */
 .menu {
-  position: fixed; inset: var(--stick) 0 0 0; z-index: 45;
+  position: fixed; inset: var(--stick) 0 0 0; z-index: 45; background: var(--brand);
   background: var(--pine); color: var(--on-d);
   overflow-y: auto; overscroll-behavior: contain;
   padding: 8px 0 calc(32px + env(safe-area-inset-bottom));
@@ -250,13 +255,13 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
   right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom));
   width: 60px; height: 60px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; text-align: center;
-  background: var(--gold); color: var(--pine-deep); text-decoration: none;
+  background: var(--brand); color: #fff; text-decoration: none;
   font: 500 9.5px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase;
   outline: 1px solid rgba(201, 166, 107, .65); outline-offset: 4px;
   box-shadow: 0 6px 20px rgba(21, 43, 41, .25);
   transition: background-color .2s ease, opacity .2s ease, transform .2s ease;
 }
-.fab:hover { background: var(--gold-h); }
+.fab:hover { background: var(--brand-h); }
 .fab:focus-visible { outline: 2px solid var(--pine); outline-offset: 4px; }
 body.is-locked .fab, body.kb-open .fab { opacity: 0; pointer-events: none; transform: scale(.9); }
 @media (min-width: 1180px) {
@@ -342,7 +347,7 @@ body.is-locked .fab, body.kb-open .fab { opacity: 0; pointer-events: none; trans
 .prog-home .actions { margin-top: 36px; }
 @media (min-width: 1024px) {
   .prog-home .sticky { grid-column: 1 / 6; }
-  .prog-home .ph { position: sticky; top: calc(var(--stick) + 32px); margin-bottom: 0; }
+  .prog-home .ph { position: sticky; top: calc(var(--stick) + 24px); margin-bottom: 0; }
   .prog-home .list { grid-column: 7 / -1; }
 }
 @media (max-width: 1023px) {
@@ -383,7 +388,7 @@ body.is-locked .fab, body.kb-open .fab { opacity: 0; pointer-events: none; trans
 @media (min-width: 1024px) {
   .prog-aside { grid-column: 1 / 4; }
   .prog-list { grid-column: 5 / -1; }
-  .toc { position: sticky; top: calc(var(--stick) + 32px); flex-direction: column; gap: 0; margin: 0; border-top: 1px solid var(--line); }
+  .toc { position: sticky; top: calc(var(--stick) + 24px); flex-direction: column; gap: 0; margin: 0; border-top: 1px solid var(--line); }
   .toc a { min-height: 0; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); font-size: 12px; }
   .toc a:hover { color: var(--gold-t); background: none; }
   .toc a.is-active { color: var(--gold-t); box-shadow: inset 2px 0 0 var(--gold); padding-left: 14px; }
@@ -559,7 +564,7 @@ body.is-locked .fab, body.kb-open .fab { opacity: 0; pointer-events: none; trans
 .prose ul { padding-left: 20px; list-style: disc; }
 
 /* ---------- подвал ---------- */
-.ftr { background: var(--pine-deep); color: var(--on-d); border-top: 1px solid rgba(201, 166, 107, .2); padding: clamp(56px, 7vw, 96px) 0 calc(104px + env(safe-area-inset-bottom)); }
+.ftr { background: var(--brand); color: var(--on-d); border-top: 1px solid rgba(201, 166, 107, .2); padding: clamp(56px, 7vw, 96px) 0 calc(104px + env(safe-area-inset-bottom)); }
 .ftr-grid { display: grid; gap: 36px; }
 .ftr-brand { display: flex; align-items: center; gap: 16px; text-decoration: none; }
 .ftr-brand img { width: 64px; height: 64px; }

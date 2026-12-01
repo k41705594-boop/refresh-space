@@ -29,7 +29,7 @@ MAP_EMBED = "https://yandex.ru/map-widget/v1/?text=" + "Москва%2C%202-я%2
 BLINK = "https://блинк.site"
 
 # Приветственный экран при первом визите на главную. Выключить: WELCOME = False и пересобрать.
-WELCOME = True
+WELCOME = False
 
 NAV = [
     ("index.html", "Главная"),
