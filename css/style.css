@@ -219,7 +219,8 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
     background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
   }
   .nav a:hover::after, .nav a[aria-current="page"]::after { transform: scaleX(1); }
-  .nav a[aria-current="page"] { color: var(--gold); }
+  /* текущая страница: текст обычного цвета, под ним черта */
+  .nav a[aria-current="page"]::after { height: 2px; background: var(--on-d); }
   .hdr-cta { margin-left: 0; }
   .hdr-tel, .hdr-menu { display: none; }
 }
@@ -250,7 +251,7 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
   padding: 16px 0; border-bottom: 1px solid var(--line-d); text-decoration: none;
   font: 400 clamp(24px, 7vw, 34px)/1.1 var(--sans); letter-spacing: .04em; text-transform: uppercase;
 }
-.menu-nav a[aria-current="page"] { color: var(--gold); }
+.menu-nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
 .menu .btn { width: 100%; margin-top: 28px; }
 .menu-info { margin-top: 28px; display: grid; gap: 4px; color: var(--on-d-m); }
 .menu-info a { color: var(--on-d); text-decoration: none; font-size: 20px; }
