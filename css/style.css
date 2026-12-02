@@ -550,9 +550,9 @@ body.is-locked .fab, body.kb-open .fab { opacity: 0; pointer-events: none; trans
 .check input:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .check a { color: var(--gold); }
 .form-box .btn { margin-top: 32px; width: 100%; }
-/* окно заявки цвета шапки, кнопка — тёмная, как было окно */
-.form-box .btn-gold { background: var(--pine-deep); color: #fff; box-shadow: none; }
-.form-box .btn-gold:hover { background: var(--pine); }
+/* окно заявки цвета шапки, кнопка — цвета панели со значками, надпись — цвета шапки */
+.form-box .btn-gold { background: var(--towel); color: var(--brand); box-shadow: none; }
+.form-box .btn-gold:hover { background: #fff; }
 .form-note { margin-top: 18px; font-size: 13.5px; line-height: 1.5; color: var(--on-d-m); }
 .form-note a { color: var(--on-d); }
 .form-err { margin-top: 14px; color: #F0B8A8; font-size: 14px; min-height: 1px; }
