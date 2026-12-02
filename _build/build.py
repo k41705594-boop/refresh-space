@@ -471,7 +471,16 @@ def build_home():
   </div>
 </section>
 
-<section class="sec sessions" style="padding-top:0" aria-labelledby="ses-h">
+<section class="sec-tight awards on-dark" aria-labelledby="awards-h">
+  <div class="wrap awards-in">
+    <h2 class="h2" id="awards-h">Награды</h2>
+    <img class="award-badge" src="img/award-yandex-2026.png" width="150" height="240" alt="Знак «Хорошее место 2026» Яндекса" loading="lazy">
+    <p class="award-t">Хорошее место 2026</p>
+    <p class="award-s">Выбор пользователей Яндекса</p>
+  </div>
+</section>
+
+<section class="sec sessions" aria-labelledby="ses-h">
   <div class="wrap">
     <h2 class="h2 ses-h" id="ses-h">Какой сеанс выберешь ты?</h2>
     <ul class="sess">{tiles_html}</ul>
