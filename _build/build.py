@@ -156,7 +156,7 @@ def header(cur):
 def footer():
     # как в ТЗ: три пары пунктов (Главная/Галерея, Сертификаты/Программы, О нас/Контакты),
     # рядом — «Политика конфиденциальности» и значки мессенджеров
-    order = ["index.html", "galereya.html", "sertifikaty.html", "programmy.html", "o-nas.html", "kontakty.html"]
+    order = [h for h, _ in NAV]  # в одну строку, в том же порядке, что в шапке
     labels = dict(NAV)
     links = "".join(f'<a href="{h}">{labels[h]}</a>' for h in order)
     return f'''<footer class="ftr">
