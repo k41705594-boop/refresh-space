@@ -693,15 +693,17 @@ def build_gallery():
 
 def build_contacts():
     def row(icon, label, value):
-        return (f'<li class="crow"><span class="cico">{SVG[icon]}</span>'
-                f'<div><span class="clabel">{label}</span><span class="cval">{value}</span></div></li>')
+        lab = f'<span class="clabel">{label}</span>' if label else ""
+        cls = "crow" if label else "crow crow--name"
+        return (f'<li class="{cls}"><span class="cico">{SVG[icon]}</span>'
+                f'<div>{lab}<span class="cval">{value}</span></div></li>')
     rows = "".join([
         row("pin", "Адрес", f'<a href="{MAP_URL}" {EXT}>г. Москва, 2-я Владимирская ул., д.&nbsp;12, корп.&nbsp;2</a><span class="muted"> · м. Перово</span>'),
         row("clock", "Режим работы", "Ежедневно с 09:00 до 23:00"),
-        row("phone", "Телефон", f'<a class="num big" href="{TEL}">{PHONE}</a>'),
-        row("wa", "WhatsApp", f'<a class="num" href="{WA}" {EXT}>{PHONE}</a>'),
-        row("tg", "Telegram", f'<a href="{TG}" {EXT}>@RSmassage</a>'),
-        row("max", "Max", f'<a href="{MAX}" {EXT}>Написать в Max</a>'),
+        row("phone", "Телефон", f'<a class="num" href="{TEL}">{PHONE}</a>'),
+        row("wa", "", f'<a href="{WA}" {EXT}>WhatsApp</a>'),
+        row("tg", "", f'<a href="{TG}" {EXT}>Telegram</a>'),
+        row("max", "", f'<a href="{MAX}" {EXT}>Max</a>'),
         row("mail", "Почта", f'<a href="mailto:{EMAIL}">{EMAIL}</a>'),
     ])
     body = phead("Удобным способом или оставьте заявку", "Контакты студии") + f'''

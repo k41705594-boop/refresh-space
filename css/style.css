@@ -524,6 +524,8 @@ body.is-locked .fab, body.kb-open .fab { opacity: 0; pointer-events: none; trans
 .crow { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .cico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--brand); color: #fff; }
 .cico svg { width: 19px; height: 19px; }
+.crow--name { align-items: center; }
+.crow--name .cval { margin-top: 0; }
 .cval { display: block; margin-top: 4px; font-size: 17px; line-height: 1.45; }
 .cval a { text-decoration: none; }
 .cval a:hover { color: var(--gold-t); }
