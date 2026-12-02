@@ -432,7 +432,7 @@ CATEGORY_PAGES = [
     ("spa-dlya-dvoih.html", "СПА для двоих", "c-duo", "Вдвоём", ["duo"]),
     ("massazh-lica.html", "Массаж лица", "c-face", "Уход и лифтинг", ["face", "combo"]),
     ("spa-procedury.html", "СПА-процедуры", "c-proc", "Обёртывания, скрабы и дополнения", ["wrap", "extra"]),
-    ("massazh.html", "Массаж", "c-back", "Классический, расслабляющий, спортивный", ["body", "morning"]),
+    ("massazh.html", "Массаж", "c-back", "Классический, расслабляющий, спортивный", ["body"]),
 ]
 
 
