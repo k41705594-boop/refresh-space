@@ -466,21 +466,19 @@ def build_home():
 
 <section class="sec about-home" aria-labelledby="about-h">
   <div class="wrap about-home-in">
-    <div class="about-card fold on-dark"><p class="it">Refresh space</p><h1 class="h1" id="about-h">Спа-студия у&nbsp;метро Перово</h1></div>
+    <div class="about-card fold on-dark">
+      <p class="it">Refresh space</p>
+      <h1 class="sr" id="about-h">Спа-студия Refresh space у метро Перово</h1>
+      <div class="award">
+        <img class="award-badge" src="img/award-yandex-2026.png" width="150" height="240" alt="Знак «Хорошее место 2026» Яндекса">
+        <div><p class="award-t">Хорошее место 2026</p><p class="award-s">Выбор пользователей Яндекса</p></div>
+      </div>
+    </div>
     <div class="about-home-txt">{about}</div>
   </div>
 </section>
 
-<section class="sec-tight awards on-dark" aria-labelledby="awards-h">
-  <div class="wrap awards-in">
-    <h2 class="h2" id="awards-h">Награды</h2>
-    <img class="award-badge" src="img/award-yandex-2026.png" width="150" height="240" alt="Знак «Хорошее место 2026» Яндекса" loading="lazy">
-    <p class="award-t">Хорошее место 2026</p>
-    <p class="award-s">Выбор пользователей Яндекса</p>
-  </div>
-</section>
-
-<section class="sec sessions" aria-labelledby="ses-h">
+<section class="sec sessions" style="padding-top:0" aria-labelledby="ses-h">
   <div class="wrap">
     <h2 class="h2 ses-h" id="ses-h">Какой сеанс выберешь ты?</h2>
     <ul class="sess">{tiles_html}</ul>
