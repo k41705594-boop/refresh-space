@@ -538,17 +538,11 @@ def build_programs():
   <div class="pgroup-head"><h2 class="h3" id="{gid}-h">{title}</h2></div>
   {n}{price_rows(rows)}
 </section>''')
-    body = phead("Массаж и СПА", "Программы и&nbsp;цены",
-                 "Цены актуальны на ноябрь 2026. Свободное время и запись — в онлайн-записи.") + f'''
+    # содержимое страницы заказчик пришлёт позже: пока только заголовок и фото
+    body = phead("Массаж и СПА", "Программы и&nbsp;цены") + f'''
 <section class="sec" style="padding-top:0" aria-label="Прейскурант">
   <div class="wrap">
     {ph("flowers", "Массаж горячими камнями", "r219", "100vw", "prog-banner", pos="50% 60%")}
-    <div class="grid">
-      <aside class="prog-aside" aria-label="Разделы">
-        <nav class="toc">{toc}<a class="btn btn-pine toc-cta" href="{YC}" {EXT}>Записаться онлайн</a></nav>
-      </aside>
-      <div class="prog-list">{"".join(groups)}</div>
-    </div>
   </div>
 </section>
 <section class="sec-tight on-dark" aria-labelledby="help-h">
