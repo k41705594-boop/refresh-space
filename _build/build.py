@@ -583,8 +583,6 @@ def build_certs():
   <h2 class="format-t">{t}</h2>
   <div class="ph r45 fold">{img(n, alt, "(min-width: 700px) 33vw, 100vw", pos=pos)}</div>
   <a class="btn btn-pine format-btn" href="{YC_CERT}" {EXT}>Выбрать сертификат</a>
-  <p class="format-d">{d}</p>
-  <p class="format-p">{p}</p>
 </article>''' for n, alt, t, d, p, pos in formats)
     terms = [
         "подарочный сертификат в СПА-студию действителен в течение 6 (шести) месяцев с даты покупки;",
