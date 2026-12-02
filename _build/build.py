@@ -523,7 +523,6 @@ def build_categories():
       {"".join(parts)}
       <div class="actions cat-actions">
         <a class="btn btn-gold" href="{YC}" {EXT}>Записаться онлайн</a>
-        <a class="btn btn-line btn-alt" href="programmy.html">Все программы и цены</a>
       </div>
     </div>
   </div>
