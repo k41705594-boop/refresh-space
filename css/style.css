@@ -23,8 +23,8 @@
   --sans: "Jost", "Helvetica Neue", Arial, sans-serif;
   --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
 
-  --gut: clamp(20px, 4vw, 56px);
-  --max: 1280px;
+  --gut: clamp(20px, 4vw, 80px);
+  --max: 1640px;          /* содержимое тянется почти на весь экран, без пустых полей по бокам */
   --sec: clamp(56px, 9vw, 136px);
   --stick: 94px;          /* высота закреплённой шапки целиком */
   --fold: 22px;
