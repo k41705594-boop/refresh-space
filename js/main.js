@@ -39,7 +39,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && menu.classList.contains('is-open')) { setMenu(false); btn.focus(); }
     });
-    window.matchMedia('(min-width: 1180px)').addEventListener('change', function (m) { if (m.matches) setMenu(false); });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', function (m) { if (m.matches) setMenu(false); });
   }
 
   /* ---- шапка: лёгкая тень после начала прокрутки ---- */
