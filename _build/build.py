@@ -451,20 +451,10 @@ def build_home():
   <span class="ses-t">{title}</span>
 </a></li>''' for href, pic, title, ext in tiles)
     about = "".join(f"<p>{t}</p>" for t in ABOUT_TEXT)
-    body = f'''<section class="hero" aria-label="Refresh space">
+    body = f'''<section class="hero hero--photo" aria-label="Refresh space">
   <picture class="hero-ph">
     {img("c-hero", "Массаж в спокойной обстановке с тёплым светом свечей", "100vw", eager=True, pos="60% 40%")}
   </picture>
-  <div class="wrap hero-wrap">
-    <div class="hero-sheet fold on-dark">
-      <p class="it">Refresh space</p>
-      <h1 class="h1">Спа-студия у&nbsp;метро Перово</h1>
-      <p class="hero-meta"><a href="{MAP_URL}" {EXT}>{ADDR_SHORT}</a><br>Ежедневно 09:00–23:00</p>
-      <div class="actions">
-        <a class="btn btn-gold" href="{YC}" {EXT}>Выбрать программу</a>
-      </div>
-    </div>
-  </div>
 </section>
 
 <section class="buy" aria-label="Сертификаты и абонементы">
@@ -476,7 +466,7 @@ def build_home():
 
 <section class="sec about-home" aria-labelledby="about-h">
   <div class="wrap about-home-in">
-    <div><p class="it">О нас</p><h2 class="h2" id="about-h">Refresh space</h2></div>
+    <div class="about-card fold on-dark"><p class="it">Refresh space</p><h1 class="h1" id="about-h">Спа-студия у&nbsp;метро Перово</h1></div>
     <div class="about-home-txt">{about}</div>
   </div>
 </section>

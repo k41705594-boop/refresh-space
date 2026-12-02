@@ -769,6 +769,18 @@ html.wl .welcome {
 }
 @media (max-width: 699px) { .cat-ph .ph { aspect-ratio: 3 / 2; } }
 
+/* первый экран без плашки — только фото */
+.hero--photo .hero-ph { aspect-ratio: auto; height: clamp(280px, 52svh, 460px); max-height: none; }
+@media (min-width: 1024px) {
+  .hero--photo { min-height: 0; display: block; }
+  .hero--photo .hero-ph { position: relative; inset: auto; height: clamp(460px, calc(100svh - 116px - 120px), 760px); }
+}
+
+/* плашка «Refresh space / Спа-студия у метро Перово» в блоке «О нас» */
+.about-card { background: var(--pine); color: var(--on-d); padding: clamp(28px, 3.5vw, 52px) clamp(24px, 3.5vw, 56px); align-self: start; }
+.about-card .it { margin-bottom: 12px; }
+.about-card .h1 { font-size: clamp(1.9rem, 1.1rem + 2.4vw, 3.2rem); }
+
 /* ---------- уведомление о cookie ---------- */
 .cookie {
   position: fixed; z-index: 41;
