@@ -764,11 +764,13 @@ html.wl .welcome {
 .cat-ph { margin-bottom: 28px; }
 .cat-actions { margin-top: 28px; }
 @media (min-width: 1024px) {
-  .cat-ph { grid-column: 1 / 5; margin-bottom: 0; }
+  .cat-ph { grid-column: 1 / 6; margin-bottom: 0; }
   .cat-ph .ph { position: sticky; top: calc(var(--stick) + 24px); }
-  .cat-list { grid-column: 6 / -1; }
+  .cat-list { grid-column: 7 / -1; }
 }
-@media (max-width: 699px) { .cat-ph .ph { aspect-ratio: 3 / 2; } }
+/* фото направления целиком, в своих пропорциях, без обрезки */
+.cat-ph .ph { aspect-ratio: auto; border-radius: 10px; }
+.cat-ph .ph img { height: auto; }
 
 /* первый экран без плашки — только фото */
 .hero--photo .hero-ph { aspect-ratio: auto; height: clamp(280px, 52svh, 460px); max-height: none; }
