@@ -176,7 +176,7 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 44px; height: 44px; background: none; border: 0; cursor: pointer; text-decoration: none;
 }
-.hdr-tel { margin-left: auto; color: var(--gold); }
+.hdr-tel { margin-left: auto; color: #fff; }
 .hdr-tel svg { width: 22px; height: 22px; }
 .hdr-menu { gap: 10px; padding: 0 4px 0 8px; font: 500 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
 .burger { position: relative; width: 22px; height: 10px; }
@@ -192,9 +192,9 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
 .soc { display: flex; gap: 4px; }
 .soc a {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px; color: var(--gold); transition: color .2s;
+  width: 40px; height: 40px; color: #fff; transition: opacity .2s;
 }
-.soc a:hover { color: var(--gold-h); }
+.soc a:hover { opacity: .75; }
 .soc svg { width: 18px; height: 18px; }
 
 @media (min-width: 700px) {
@@ -261,7 +261,7 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
   border: 1px solid var(--line-d); text-decoration: none; color: var(--on-d);
   font: 500 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase;
 }
-.menu-msg svg { width: 22px; height: 22px; color: var(--gold); }
+.menu-msg svg { width: 22px; height: 22px; color: #fff; }
 @media (min-width: 1024px) { .menu { display: none; } }
 
 /* ---------- плавающая кнопка записи ---------- */
