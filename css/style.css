@@ -40,7 +40,7 @@ html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--stick) + 16px);
-  background: var(--pine-deep);
+  background: var(--brand);
 }
 body {
   margin: 0;

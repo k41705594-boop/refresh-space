@@ -69,8 +69,10 @@ DIMS = {
     "stones": (2000, 2667), "forearm": (2000, 3000), "touch": (2000, 3000), "ritual": (2000, 1334),
     "jar": (2000, 1330), "flowers": (2000, 1333), "face": (2000, 1294),
     # фото от заказчика (Word 01.12)
-    "c-hero": (1220, 801), "c-duo": (645, 484), "c-self": (604, 482), "c-face": (600, 479),
-    "c-proc": (434, 345), "c-tea": (609, 487), "c-back": (559, 450),
+    "c-hero": (1219, 804), "c-duo": (1070, 805), "c-self": (1084, 872), "c-face": (1082, 883),
+    "c-proc": (1093, 880), "c-tea": (1093, 873), "c-back": (1083, 872),
+    # настоящие фото студии (02.12)
+    "r-barrel": (683, 1003), "r-room": (493, 686), "r-room2": (689, 834), "r-room3": (686, 968), "r-room4": (533, 864),
 }
 
 
@@ -123,7 +125,7 @@ def header(cur):
   <div class="hdr-main"><div class="wrap hdr-in">
     <a class="brand" href="index.html" aria-label="Refresh space — на главную">
       <img src="img/logo-disc.png" width="48" height="48" alt="">
-      <span class="brand-t"><span class="brand-n">Refresh space</span><span class="brand-s">массажный салон</span></span>
+      <span class="brand-t"><span class="brand-n">Refresh space</span><span class="brand-s">спа-студия</span></span>
     </a>
     <nav class="nav" aria-label="Основное меню">{nav}</nav>
     <a class="btn btn-gold hdr-cta" href="{YC}" {EXT}>Выбрать программу</a>
@@ -162,7 +164,7 @@ def footer():
     <div class="ftr-grid">
       <a class="ftr-brand" href="index.html">
         <img src="img/logo-disc.png" width="64" height="64" alt="" loading="lazy">
-        <span class="brand-t"><span class="brand-n">Refresh space</span><span class="brand-s">массажный салон</span></span>
+        <span class="brand-t"><span class="brand-n">Refresh space</span><span class="brand-s">спа-студия</span></span>
       </a>
       <nav class="ftr-nav" aria-label="Меню в подвале">{links}</nav>
       <div class="ftr-side">
@@ -197,7 +199,7 @@ SCHEMA = {
     "@context": "https://schema.org",
     "@type": "HealthAndBeautyBusiness",
     "name": "Refresh space",
-    "description": "Массажный салон у метро Перово: классический, расслабляющий, спортивный, лимфодренажный массаж, массаж лица и спа-программы для одного и для двоих.",
+    "description": "Спа-студия у метро Перово: классический, расслабляющий, спортивный, лимфодренажный массаж, массаж лица и спа-программы для одного и для двоих.",
     "url": SITE_URL,
     "logo": SITE_URL + "img/logo-512.png",
     "image": SITE_URL + "img/og.jpg",
@@ -456,7 +458,7 @@ def build_home():
   <div class="wrap hero-wrap">
     <div class="hero-sheet fold on-dark">
       <p class="it">Refresh space</p>
-      <h1 class="h1">Массажный салон у&nbsp;метро Перово</h1>
+      <h1 class="h1">Спа-студия у&nbsp;метро Перово</h1>
       <p class="hero-meta"><a href="{MAP_URL}" {EXT}>{ADDR_SHORT}</a><br>Ежедневно 09:00–23:00</p>
       <div class="actions">
         <a class="btn btn-gold" href="{YC}" {EXT}>Выбрать программу</a>
@@ -491,7 +493,7 @@ def build_home():
     <div class="visit-l">
       <p class="it">Ждём вас</p>
       <h2 class="h2" id="visit-h">Как нас найти</h2>
-      <p class="visit-txt">Массажный салон у метро Перово. Работаем каждый день с&nbsp;9 утра до&nbsp;11 вечера.</p>
+      <p class="visit-txt">Спа-студия у метро Перово. Работаем каждый день с&nbsp;9 утра до&nbsp;11 вечера.</p>
       <a class="tlink caps" href="kontakty.html">Все контакты</a>
     </div>
     <ul class="visit-r">
@@ -502,8 +504,8 @@ def build_home():
     </ul>
   </div>
 </section>{reviews_block()}'''
-    page("index.html", "Массаж у метро Перово — салон Refresh space, Москва",
-         "Массажный салон Refresh space у м. Перово: массаж, массаж лица, спа-программы для себя и для двоих. Ежедневно 09:00–23:00. Онлайн-запись.",
+    page("index.html", "Массаж у метро Перово — спа-студия Refresh space, Москва",
+         "Спа-студия Refresh space у м. Перово: массаж, массаж лица, спа-программы для себя и для двоих. Ежедневно 09:00–23:00. Онлайн-запись.",
          body, schema=True)
 
 
@@ -530,7 +532,7 @@ def build_categories():
   </div>
 </section>'''
         page(file, f"{title} — Refresh space, массаж у метро Перово",
-             f"{title} в салоне Refresh space у м. Перово: услуги, длительность и цены. Онлайн-запись.", body)
+             f"{title} в спа-студии Refresh space у м. Перово: услуги, длительность и цены. Онлайн-запись.", body)
 
 
 def build_programs():
@@ -642,8 +644,8 @@ def build_certs():
 
 def build_about():
     body = phead("О нас", "Refresh space",
-                 "Массажный салон у метро Перово. Открыты каждый день с 9 утра до 11 вечера.") + f'''
-<section class="sec" style="padding-top:0" aria-label="О салоне">
+                 "Спа-студия у метро Перово. Открыты каждый день с 9 утра до 11 вечера.") + f'''
+<section class="sec" style="padding-top:0" aria-label="О студии">
   <div class="wrap">
     {ph("ritual", "Масла и свеча перед сеансом", "r219", "100vw", "about-wide", pos="50% 45%")}
     <div class="grid about-intro">
@@ -662,33 +664,28 @@ def build_about():
 </section>
 <section class="sec" style="padding-top:0" aria-label="Атмосфера">
   <div class="wrap pair">
-    <figure>{ph("oil", "Капля масла в ладони", "r45", "(min-width: 700px) 66vw, 100vw")}<figcaption class="cap">Тёплое масло и спокойный свет</figcaption></figure>
-    <figure>{ph("forearm", "Мастер массирует руку гостя", "r45", "(min-width: 700px) 33vw, 100vw")}<figcaption class="cap">Внимание к деталям</figcaption></figure>
+    <figure>{ph("r-room3", "Кабинет спа-студии", "r45", "(min-width: 700px) 66vw, 100vw")}<figcaption class="cap">Кабинет для сеансов и парных программ</figcaption></figure>
+    <figure>{ph("r-barrel", "Фитобочка", "r45", "(min-width: 700px) 33vw, 100vw")}<figcaption class="cap">Фитобочка</figcaption></figure>
   </div>
 </section>'''
-    page("o-nas.html", "О салоне Refresh space — массаж у метро Перово",
-         "Refresh space — массажный салон у м. Перово, 2-я Владимирская ул., 12 к2. Массаж тела и лица, спа-программы для одного и двоих. Ежедневно 09:00–23:00.",
+    page("o-nas.html", "О спа-студии Refresh space — массаж у метро Перово",
+         "Refresh space — спа-студия у м. Перово, 2-я Владимирская ул., 12 к2. Массаж тела и лица, спа-программы для одного и двоих. Ежедневно 09:00–23:00.",
          body)
 
 
 def build_gallery():
     items = [
-        ("room", "Кабинет с двумя кушетками", "w8", None),
-        ("window", "Кушетка у окна", "w4", None),
-        ("towels", "Свёрнутые полотенца и свечи", "w4", None),
-        ("ritual", "Масла и свеча перед сеансом", "w8", None),
-        ("stones", "Массаж горячими камнями", "w6", None),
-        ("bottle", "Масло и сухоцветы у окна", "w6", None),
-        ("jar", "Масло с цветами", "w8", None),
-        ("touch", "Руки мастера", "w4", None),
+        ("r-room", "Кабинет: две кушетки и фитобочка", "w6"),
+        ("r-barrel", "Фитобочка", "w6"),
+        ("r-room2", "Кабинет", "w4"),
+        ("r-room3", "Кушетки для парных сеансов", "w4"),
+        ("r-room4", "Кабинет", "w4"),
     ]
     figs = []
-    for n, alt, w, pos in items:
-        ratio = "r32" if w == "w8" else "r45"
-        figs.append(f'''<figure class="{w}"><button type="button" data-full="img/{n}-1800.webp" aria-label="Открыть фото: {escape(alt)}">
-  {ph(n, alt, ratio, "(min-width: 700px) 60vw, 100vw", pos=pos)}</button><figcaption class="cap">{alt}</figcaption></figure>''')
-    body = phead("Атмосфера", "Галерея",
-                 "Временная подборка: фотографии нашего салона появятся здесь после съёмки.") + f'''
+    for n, alt, w in items:
+        figs.append(f'''<figure class="{w}"><button type="button" data-full="img/{n}-1200.webp" aria-label="Открыть фото: {escape(alt)}">
+  {ph(n, alt, "r45", "(min-width: 700px) 50vw, 100vw")}</button><figcaption class="cap">{alt}</figcaption></figure>''')
+    body = phead("Атмосфера", "Галерея", "Наша спа-студия у метро Перово.") + f'''
 <section class="sec" style="padding-top:0" aria-label="Фотографии">
   <div class="wrap"><div class="gal">{"".join(figs)}</div></div>
 </section>
@@ -698,8 +695,8 @@ def build_gallery():
   <button class="lb-nav lb-prev" type="button" aria-label="Предыдущее фото">‹</button>
   <button class="lb-nav lb-next" type="button" aria-label="Следующее фото">›</button>
 </dialog>'''
-    page("galereya.html", "Галерея — массажный салон Refresh space, Перово",
-         "Фотографии массажного салона Refresh space у метро Перово.", body)
+    page("galereya.html", "Галерея — спа-студия Refresh space, Перово",
+         "Фотографии спа-студии Refresh space у метро Перово.", body)
 
 
 def build_contacts():
@@ -758,7 +755,7 @@ def build_contacts():
 def build_policy():
     body = phead("Документы", "Политика конфиден&shy;циальности") + f'''
 <section class="sec" style="padding-top:0"><div class="wrap prose">
-  <p>Настоящая политика описывает, как массажный салон Refresh space ({ADDR_FULL}; e-mail {EMAIL}) обрабатывает персональные данные посетителей сайта.</p>
+  <p>Настоящая политика описывает, как спа-студия Refresh space ({ADDR_FULL}; e-mail {EMAIL}) обрабатывает персональные данные посетителей сайта.</p>
   <h2>Какие данные мы получаем</h2>
   <p>Имя и номер телефона, которые вы сами указываете в форме заявки или сообщаете при звонке и переписке в мессенджерах.</p>
   <h2>Зачем</h2>
@@ -778,7 +775,7 @@ def build_policy():
   <p class="muted small" style="margin-top:32px">Редакция от 30 ноября 2026 года.</p>
 </div></section>'''
     page("politika.html", "Политика конфиденциальности — Refresh space",
-         "Политика обработки персональных данных массажного салона Refresh space.", body)
+         "Политика обработки персональных данных спа-студии Refresh space.", body)
 
 
 def build_404():
