@@ -174,7 +174,7 @@ def footer():
     </div>
   </div>
 </footer>
-<a class="fab" href="{YC}" {EXT} aria-label="Онлайн-запись"><span>Запись<br>онлайн</span></a>'''
+<a class="fab" href="{YC}" {EXT} aria-label="Онлайн-запись"><span>Онлайн<br>запись</span></a>'''
 
 
 def lead_form(fid, title, sub, cert_box=True, purpose="", cls=""):

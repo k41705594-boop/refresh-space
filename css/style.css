@@ -285,10 +285,9 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
 @media (prefers-reduced-motion: no-preference) {
   .fab::before { animation: fabWave 2.6s ease-out infinite; }
   .fab::after { animation: fabWave 2.6s ease-out 1.3s infinite; }
-  .fab span { animation: fabBeat 2.6s ease-in-out infinite; display: inline-block; }
 }
 @keyframes fabWave { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(1.7); opacity: 0; } }
-@keyframes fabBeat { 0%, 100% { transform: none; } 8% { transform: scale(1.06); } 16% { transform: none; } }
+
 .fab:focus-visible { outline: 2px solid var(--pine); outline-offset: 4px; }
 body.is-locked .fab, body.kb-open .fab { opacity: 0; pointer-events: none; transform: scale(.9); }
 @media (min-width: 1024px) {
