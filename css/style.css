@@ -516,13 +516,13 @@ body.is-locked .fab, body.kb-open .fab { opacity: 0; pointer-events: none; trans
 .csoc { display: flex; gap: 10px; margin: 12px 0 28px; }
 .csoc a {
   display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%;
-  background: var(--brand); color: var(--gold); transition: background-color .2s;
+  background: var(--brand); color: #fff; transition: background-color .2s;
 }
 .csoc a:hover { background: var(--brand-h); }
 .csoc svg { width: 20px; height: 20px; }
 .clist { border-top: 1px solid var(--line); }
 .crow { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.cico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--brand); color: var(--gold); }
+.cico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--brand); color: #fff; }
 .cico svg { width: 19px; height: 19px; }
 .cval { display: block; margin-top: 4px; font-size: 17px; line-height: 1.45; }
 .cval a { text-decoration: none; }
