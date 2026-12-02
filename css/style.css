@@ -155,6 +155,7 @@ body { font-kerning: normal; font-feature-settings: "kern", "liga"; }
 .hdr-top-in .soc { margin-left: auto; margin-right: -8px; gap: 0; }
 .hdr-top-in .soc a { width: 30px; height: 30px; }
 .hdr-top-in .soc svg { width: 15px; height: 15px; }
+.hdr-hours { color: var(--on-d); }
 .hdr-addr { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .d-only { display: none; }
 @media (max-width: 379px) { .hdr-top-in .soc { display: none; } }
