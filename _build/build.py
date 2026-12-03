@@ -451,7 +451,7 @@ def build_home():
     about = "".join(f"<p>{t}</p>" for t in ABOUT_TEXT)
     body = f'''<section class="hero hero--photo" aria-label="Refresh space">
   <picture class="hero-ph">
-    {img("c-hero", "Массаж в спокойной обстановке с тёплым светом свечей", "100vw", eager=True, pos="60% 40%")}
+    {img("c-hero", "Массаж в спокойной обстановке с тёплым светом свечей", "100vw", eager=True, pos="55% 8%")}
   </picture>
 </section>
 

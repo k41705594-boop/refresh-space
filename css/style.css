@@ -781,7 +781,8 @@ html.wl .welcome {
 .hero--photo .hero-ph { aspect-ratio: auto; height: clamp(280px, 52svh, 460px); max-height: none; }
 @media (min-width: 1024px) {
   .hero--photo { min-height: 0; display: block; }
-  .hero--photo .hero-ph { position: relative; inset: auto; height: clamp(460px, calc(100svh - 116px - 120px), 760px); }
+  /* высота по пропорциям фото (1219×804), но не больше экрана — девушка видна целиком, без обреза сверху */
+  .hero--photo .hero-ph { position: relative; inset: auto; height: max(460px, min(calc(100vw / 1.516), calc(100svh - 116px), 900px)); }
 }
 
 /* плашка «Refresh space / Спа-студия у метро Перово» в блоке «О нас» */
