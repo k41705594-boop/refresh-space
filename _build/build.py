@@ -33,7 +33,7 @@ WELCOME = False
 
 NAV = [
     ("index.html", "Главная"),
-    ("programmy.html", "Программы"),
+    ("programmy.html", "Услуги"),
     ("sertifikaty.html", "Сертификаты"),
     ("o-nas.html", "О нас"),
     ("galereya.html", "Галерея"),
@@ -436,11 +436,11 @@ CATEGORY_PAGES = [
 
 def build_home():
     tiles = [
-        ("spa-dlya-sebya.html", "c-self", "Спа — для себя", False),
-        ("spa-dlya-dvoih.html", "c-duo", "Спа — для двоих", False),
-        ("massazh-lica.html", "c-face", "Массаж лица", False),
-        ("spa-procedury.html", "c-proc", "СПА-процедуры", False),
-        ("massazh.html", "c-back", "Массаж", False),
+        ("programmy.html#spa-dlya-sebya", "c-self", "Спа — для себя", False),
+        ("programmy.html#spa-dlya-dvoih", "c-duo", "Спа — для двоих", False),
+        ("programmy.html#massazh-lica", "c-face", "Массаж лица", False),
+        ("programmy.html#spa-procedury", "c-proc", "СПА-процедуры", False),
+        ("programmy.html#massazh", "c-back", "Массаж", False),
         (YC, "c-tea", "Собери свою программу", True),
     ]
     tiles_html = "".join(
@@ -505,58 +505,93 @@ def build_home():
 
 
 def build_categories():
-    groups = {gid: (title, note, rows) for gid, title, note, rows in GROUPS}
-    for file, title, pic, it, gids in CATEGORY_PAGES:
-        parts = []
-        for gid in gids:
-            gtitle, note, rows = groups[gid]
-            n = f'<p class="pgroup-note">{note}</p>' if note else ""
-            head = f'<div class="pgroup-head"><h2 class="h3">{gtitle}</h2></div>' if len(gids) > 1 else ""
-            parts.append(f'<section class="pgroup" id="{gid}">{head}{n}{price_rows(rows)}</section>')
-        body = phead(it, title) + f'''
-<section class="sec" style="padding-top:0" aria-label="Услуги и цены">
-  <div class="wrap grid cat">
-    <div class="cat-ph">{ph(pic, title, "r45", "(min-width: 1024px) 35vw, 100vw")}</div>
-    <div class="cat-list">
-      {"".join(parts)}
-      <div class="actions cat-actions">
-        <a class="btn btn-gold" href="{YC}" {EXT}>Записаться онлайн</a>
-      </div>
+    # отдельные страницы направлений заменены вкладками на странице «Услуги»:
+    # старые адреса оставляем, чтобы ссылки не ломались, — они сразу переводят на нужную вкладку
+    tab_of = {"spa-dlya-sebya.html": "spa-dlya-sebya", "spa-dlya-dvoih.html": "spa-dlya-dvoih",
+              "massazh-lica.html": "massazh-lica", "spa-procedury.html": "spa-procedury", "massazh.html": "massazh"}
+    for file, title, *_ in CATEGORY_PAGES:
+        target = f"programmy.html#{tab_of[file]}"
+        html = f'''<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{target}">
+<title>{escape(title)} — Refresh space</title></head>
+<body><p><a href="{target}">{escape(title)}</a></p>
+<script>location.replace("{target}")</script></body></html>
+'''
+        (ROOT / file).write_text(html, encoding="utf8", newline="\n")
+
+
+# ---------------------------------------------------------------- страница «Услуги»
+# Вкладки → карточки услуг → варианты по длительности. Пока данные из YCLIENTS;
+# тексты и фото заказчика заменяют здесь (desc у варианта, pic у вкладки или услуги).
+SERVICE_TABS = [
+    ("massazh", "Массаж", "c-back", ["body"]),
+    ("massazh-lica", "Массаж лица", "c-face", ["face", "combo"]),
+    ("spa-dlya-sebya", "Спа — для себя", "c-self", ["spa"]),
+    ("spa-dlya-dvoih", "Спа — для двоих", "c-duo", ["duo"]),
+    ("spa-procedury", "Спа — процедуры", "c-proc", ["wrap", "extra"]),
+]
+
+
+def services_of(gids):
+    """Строки прейскуранта → услуги с вариантами (одна услуга = одно название, разные длительности)."""
+    groups = {gid: rows for gid, _, _, rows in GROUPS}
+    out = []
+    for gid in gids:
+        for name, desc, dur, price in groups[gid]:
+            if out and out[-1]["name"] == name:
+                out[-1]["v"].append({"d": dur, "p": price, "t": desc})
+            else:
+                out.append({"name": name, "v": [{"d": dur, "p": price, "t": desc}]})
+    return out
+
+
+def service_card(svc, pic, idx):
+    v0 = svc["v"][0]
+    multi = len(svc["v"]) > 1
+    data = escape(json.dumps(svc["v"], ensure_ascii=False))
+    durs = ""
+    if multi:
+        durs = '<div class="svc-durs" role="group" aria-label="Длительность">' + "".join(
+            f'<button type="button" class="svc-dur{" is-on" if i == 0 else ""}" data-i="{i}" aria-pressed="{"true" if i == 0 else "false"}">{escape(v["d"])}</button>'
+            for i, v in enumerate(svc["v"])) + "</div>"
+    dur_line = f'<p class="svc-len">Длительность процедуры: <span class="svc-len-v">{escape(v0["d"])}</span></p>' if v0["d"] else '<p class="svc-len" hidden>Длительность процедуры: <span class="svc-len-v"></span></p>'
+    title_dur = f' <span class="svc-t-d">{escape(v0["d"])}</span>' if v0["d"] and multi else ""
+    return f'''<article class="svc" data-v="{data}">
+  <div class="svc-ph">{img(pic, svc["name"], "(min-width: 1024px) 30vw, 100vw")}</div>
+  <div class="svc-main">
+    {durs}
+    <h3 class="svc-t">{escape(svc["name"])}{title_dur}</h3>
+    <p class="svc-d"{"" if v0["t"] else " hidden"}>{escape(v0["t"])}</p>
+    {dur_line}
+    <p class="svc-p">{escape(v0["p"])}</p>
+    <div class="svc-btns">
+      <a class="btn svc-book" href="{YC}" {EXT}>Записаться</a>
+      <a class="btn svc-gift" href="{YC_CERT}" {EXT}>Подарить</a>
     </div>
   </div>
-</section>'''
-        page(file, f"{title} — Refresh space, массаж у метро Перово",
-             f"{title} в спа-студии Refresh space у м. Перово: услуги, длительность и цены. Онлайн-запись.", body)
+</article>'''
 
 
 def build_programs():
-    toc = "".join(f'<a href="#{gid}">{title}</a>' for gid, title, _, _ in GROUPS)
-    groups = []
-    for gid, title, note, rows in GROUPS:
-        n = f'<p class="pgroup-note">{note}</p>' if note else ""
-        groups.append(f'''<section class="pgroup" id="{gid}" aria-labelledby="{gid}-h">
-  <div class="pgroup-head"><h2 class="h3" id="{gid}-h">{title}</h2></div>
-  {n}{price_rows(rows)}
-</section>''')
-    # содержимое страницы заказчик пришлёт позже: пока только заголовок и фото
-    body = phead("Массаж и СПА", "Программы и&nbsp;цены") + f'''
-<section class="sec" style="padding-top:0" aria-label="Прейскурант">
+    tabs = "".join(
+        f'<button type="button" class="tab{" is-on" if i == 0 else ""}" role="tab" id="t-{tid}" aria-controls="p-{tid}" aria-selected="{"true" if i == 0 else "false"}" data-tab="{tid}">{title}</button>'
+        for i, (tid, title, _, _) in enumerate(SERVICE_TABS))
+    panels = []
+    for i, (tid, title, pic, gids) in enumerate(SERVICE_TABS):
+        cards = "".join(service_card(s, pic, k) for k, s in enumerate(services_of(gids)))
+        panels.append(f'<div class="tabpanel" role="tabpanel" id="p-{tid}" aria-labelledby="t-{tid}"{"" if i == 0 else " hidden"}>{cards}</div>')
+    body = phead("Массаж и СПА", "Услуги") + f'''
+<section class="sec services" style="padding-top:0" aria-label="Услуги и цены">
   <div class="wrap">
-    {ph("flowers", "Массаж горячими камнями", "r219", "100vw", "prog-banner", pos="50% 60%")}
-  </div>
-</section>
-<section class="sec-tight on-dark" aria-labelledby="help-h">
-  <div class="wrap callout">
-    <div><h2 class="h2" id="help-h">Поможем выбрать</h2>
-      <p class="txt">Позвоните или напишите — подскажем программу и свободное время.</p></div>
-    <div class="actions">
-      <a class="btn btn-gold num" href="{TEL}">{PHONE}</a>
-      <a class="btn btn-line" href="{WA}" {EXT}>Написать в WhatsApp</a>
-    </div>
+    <div class="tabs" role="tablist" aria-label="Разделы услуг">{tabs}</div>
+    {"".join(panels)}
   </div>
 </section>'''
-    page("programmy.html", "Программы и цены на массаж — Refresh space, Перово",
-         "Цены на классический, расслабляющий, антицеллюлитный, лимфодренажный и спортивный массаж, массаж лица и спа-программы для двоих у м. Перово.",
+    page("programmy.html", "Услуги и цены — спа-студия Refresh space, Перово",
+         "Массаж, массаж лица, спа-программы для себя и для двоих, спа-процедуры у м. Перово: длительность и цены. Онлайн-запись.",
          body)
 
 

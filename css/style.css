@@ -796,6 +796,65 @@ html.wl .welcome {
 .award-t { font: 500 clamp(20px, 1rem + .7vw, 26px)/1.2 var(--sans); }
 .award-s { margin-top: 6px; font-size: clamp(15px, .9rem + .3vw, 18px); line-height: 1.4; color: var(--on-d-m); }
 
+/* ---------- страница «Услуги»: вкладки и карточки по макету заказчика ---------- */
+.tabs {
+  display: flex; gap: 6px 28px; margin-bottom: clamp(24px, 3vw, 40px);
+  border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; padding: 14px 0 12px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  background: none; cursor: pointer; color: var(--ink);
+  font: 500 13px/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+}
+.tab:hover { color: var(--brand); }
+.tab.is-on { color: var(--brand); border-bottom-color: var(--brand); }
+.tabpanel { display: grid; gap: 20px; }
+.tabpanel[hidden] { display: none; }
+
+.svc { display: grid; background: var(--pine); color: var(--on-d); border-radius: 10px; overflow: hidden; }
+.svc-ph { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #2a3c39; }
+.svc-ph img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.9); }
+.svc-main { display: flex; flex-direction: column; padding: 18px 18px 20px; }
+.svc-durs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.svc-dur {
+  min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(237, 235, 227, .55); background: transparent; color: var(--on-d);
+  font: 500 14px/1 var(--sans); font-variant-numeric: tabular-nums;
+}
+.svc-dur:hover { border-color: var(--on-d); }
+.svc-dur.is-on { background: var(--gold); border-color: var(--gold); color: var(--pine-deep); }
+@media (max-width: 699px) {
+  .svc-durs { gap: 6px; flex-wrap: nowrap; }
+  .svc-dur { flex: 1; min-height: 34px; padding: 0 6px; font-size: 13px; }
+}
+.svc-t { font: 500 clamp(19px, 1rem + .5vw, 23px)/1.25 var(--sans); }
+.svc-t-d { white-space: nowrap; }
+.svc-d { margin-top: 10px; color: var(--on-d-m); font-size: 15px; line-height: 1.6; max-width: 60ch; }
+.svc-len { margin-top: 14px; font-size: 13px; color: var(--on-d-m); }
+.svc-len-v { color: var(--on-d); }
+.svc-p { margin-top: 8px; font: 500 clamp(22px, 1.1rem + .6vw, 26px)/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.svc-btns { display: flex; gap: 10px; margin-top: 18px; }
+.svc-btns .btn { flex: 1; min-height: 46px; padding: 0 16px; background: var(--towel); color: var(--brand); border-radius: 8px; box-shadow: none; }
+.svc-btns .btn:hover { background: #fff; }
+.svc-btns .svc-gift { background: transparent; color: var(--on-d); border-color: rgba(237, 235, 227, .6); }
+.svc-btns .svc-gift:hover { background: rgba(237, 235, 227, .1); }
+@media (min-width: 700px) {
+  .svc { grid-template-columns: minmax(220px, 34%) 1fr; }
+  .svc-ph { aspect-ratio: auto; min-height: 240px; }
+  .svc-main { padding: 26px 28px; }
+  .svc-btns { margin-top: auto; padding-top: 20px; }
+  .svc-btns .btn { flex: none; min-width: 160px; }
+}
+/* компьютер: кнопки минут столбиком справа, как в макете */
+@media (min-width: 1024px) {
+  .svc-main { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto auto 1fr; column-gap: 32px; }
+  .svc-main > * { grid-column: 1; }
+  .svc-durs { grid-column: 2; grid-row: 1 / span 5; flex-direction: column; margin: 0; align-self: start; }
+  .svc-dur { min-width: 96px; }
+  .svc-btns { align-self: end; }
+}
+
 /* ---------- уведомление о cookie ---------- */
 .cookie {
   position: fixed; z-index: 41;

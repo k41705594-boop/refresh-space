@@ -139,6 +139,63 @@
     dlg.addEventListener('close', function () { link.focus(); });
   });
 
+  /* ---- страница «Услуги»: вкладки разделов и переключение длительности ---- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-tab]'));
+  if (tabs.length) {
+    var openTab = function (id, focus) {
+      var found = false;
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-tab') === id;
+        if (on) found = true;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', String(on));
+        var p = document.getElementById('p-' + t.getAttribute('data-tab'));
+        if (p) p.hidden = !on;
+        if (on && focus) t.focus();
+      });
+      return found;
+    };
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var id = t.getAttribute('data-tab');
+        openTab(id);
+        if (history.replaceState) history.replaceState(null, '', '#' + id);
+      });
+    });
+    var fromHash = function () {
+      var id = decodeURIComponent(location.hash.slice(1));
+      if (id && openTab(id)) {
+        var bar = document.querySelector('.tabs');
+        if (bar) bar.scrollIntoView({ block: 'start' });
+      }
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.svc[data-v]'), function (card) {
+    var vs;
+    try { vs = JSON.parse(card.getAttribute('data-v')); } catch (e) { return; }
+    var btns = card.querySelectorAll('.svc-dur');
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener('click', function () {
+        var v = vs[+b.getAttribute('data-i')];
+        Array.prototype.forEach.call(btns, function (x) {
+          var on = x === b;
+          x.classList.toggle('is-on', on);
+          x.setAttribute('aria-pressed', String(on));
+        });
+        var d = card.querySelector('.svc-d');
+        d.textContent = v.t || '';
+        d.hidden = !v.t;
+        var td = card.querySelector('.svc-t-d');
+        if (td) td.textContent = v.d;
+        card.querySelector('.svc-len-v').textContent = v.d;
+        card.querySelector('.svc-len').hidden = !v.d;
+        card.querySelector('.svc-p').textContent = v.p;
+      });
+    });
+  });
+
   /* ---- карта: включаем по нажатию, чтобы не перехватывала прокрутку ---- */
   var map = document.querySelector('.map');
   if (map) {
