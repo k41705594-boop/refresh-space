@@ -192,6 +192,10 @@
         card.querySelector('.svc-len-v').textContent = v.d;
         card.querySelector('.svc-len').hidden = !v.d;
         card.querySelector('.svc-p').textContent = v.p;
+        if (v.img) {
+          var im = card.querySelector('.svc-ph img');
+          if (im && im.getAttribute('src') !== v.img) { im.removeAttribute('srcset'); im.src = v.img; }
+        }
       });
     });
   });
