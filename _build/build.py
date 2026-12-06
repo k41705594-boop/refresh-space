@@ -35,8 +35,8 @@ NAV = [
     ("index.html", "Главная"),
     ("programmy.html", "Услуги"),
     ("sertifikaty.html", "Сертификаты"),
-    ("o-nas.html", "О нас"),
-    ("galereya.html", "Галерея"),
+    ("abonementy.html", "Абонементы"),
+    ("o-studii.html", "О студии"),
     ("kontakty.html", "Контакты"),
 ]
 EXT = 'target="_blank" rel="noopener"'
@@ -678,6 +678,10 @@ def build_programs():
     panels = []
     for i, (tid, title, pic, gids) in enumerate(SERVICE_TABS):
         items = CLIENT_SERVICES.get(tid) or services_of(gids)
+        if tid == "spa-dlya-sebya":
+            for svc, im in zip(items, ["w-930", "w-581", "w-915", "w-964"]):
+                for v in svc["v"]:
+                    v["img"] = f"img/{im}.webp"
         cards = "".join(service_card(s, pic, k) for k, s in enumerate(items))
         panels.append(f'<div class="tabpanel" role="tabpanel" id="p-{tid}" aria-labelledby="t-{tid}"{"" if i == 0 else " hidden"}>{cards}</div>')
     body = phead("Массаж и СПА", "Услуги") + f'''
@@ -760,38 +764,49 @@ def build_certs():
 
 
 
+def redirect_page(file, target, title):
+    html = f'''<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{target}">
+<title>{escape(title)} — Refresh space</title></head>
+<body><p><a href="{target}">{escape(title)}</a></p>
+<script>location.replace("{target}")</script></body></html>
+'''
+    (ROOT / file).write_text(html, encoding="utf8", newline="\n")
+
+
+# мастера студии (Word 06.12): имя, фото, опыт, специализация, пункты
+MASTERS = [
+    ("Михаил", "m-mikhail", "Опыт работы — 3 года", "Мастер массажа тела и лица", [
+        "Обладает комплексным подходом к работе с телом.",
+        "Владеет ручными и функциональными техниками.",
+        "Уделяя особое внимание проблемным зонам, помогает справиться со скованностью, мышечными зажимами и дискомфортом в спине, шее и плечах.",
+    ]),
+    ("Ольга", "m-olga", "Опыт работы — 8 лет", "Мастер массажа тела и лица", [
+        "Владеет всеми основными видами массажа, включая медицинский.",
+        "Снимает мышечное напряжение и дискомфорт в спине, шее и плечах.",
+        "Помогает улучшить состояние кожи и вернуть телу ощущение лёгкости.",
+    ]),
+]
+
+
 def build_about():
-    body = phead("О нас", "Refresh space",
-                 "Спа-студия у метро Перово. Открыты каждый день с 9 утра до 11 вечера.") + f'''
-<section class="sec" style="padding-top:0" aria-label="О студии">
-  <div class="wrap">
-    {ph("ritual", "Масла и свеча перед сеансом", "r219", "100vw", "about-wide", pos="50% 45%")}
-    <div class="grid about-intro">
-      <div class="col-a"><p class="lead-it">Место, где можно выдохнуть и&nbsp;вернуть себе силы.</p></div>
-      <div class="col-b">
-        <dl class="facts" style="margin-top:0">
-          <div><dt>Массаж тела</dt><dd>Классический, расслабляющий, антицеллюлитный, лимфодренажный, спортивный, медовый</dd></div>
-          <div><dt>Массаж лица</dt><dd>Классический, скульптурный, anti-age, буккальные техники</dd></div>
-          <div><dt>СПА-программы</dt><dd>Для себя и для двоих: фитобочка, скрабы, обёртывания, парафин, ароматерапия</dd></div>
-          <div><dt>Где</dt><dd>{ADDR_FULL}, м. Перово</dd></div>
-          <div><dt>Когда</dt><dd>Ежедневно 09:00–23:00</dd></div>
-        </dl>
-      </div>
-    </div>
-  </div>
-</section>
-<section class="sec" style="padding-top:0" aria-label="Атмосфера">
-  <div class="wrap pair">
-    <figure>{ph("r-room3", "Кабинет спа-студии", "r45", "(min-width: 700px) 66vw, 100vw")}<figcaption class="cap">Кабинет для сеансов и парных программ</figcaption></figure>
-    <figure>{ph("r-barrel", "Фитобочка", "r45", "(min-width: 700px) 33vw, 100vw")}<figcaption class="cap">Фитобочка</figcaption></figure>
-  </div>
-</section>'''
-    page("o-nas.html", "О спа-студии Refresh space — массаж у метро Перово",
-         "Refresh space — спа-студия у м. Перово, 2-я Владимирская ул., 12 к2. Массаж тела и лица, спа-программы для одного и двоих. Ежедневно 09:00–23:00.",
-         body)
+    redirect_page("o-nas.html", "o-studii.html", "О студии")
 
 
 def build_gallery():
+    redirect_page("galereya.html", "o-studii.html", "О студии")
+    masters = "".join(f'''<article class="master">
+  <div class="master-ph"><img src="img/{pic}.webp" alt="{escape(name)}, мастер Refresh space" loading="lazy" decoding="async"></div>
+  <div class="master-body">
+    <h3 class="master-n">{name}</h3>
+    <p class="master-role">{role}</p>
+    <p class="master-exp">{exp}</p>
+    <ul class="master-list">{"".join(f"<li>{escape(x)}</li>" for x in points)}</ul>
+  </div>
+</article>''' for name, pic, exp, role, points in MASTERS)
     items = [
         ("r-room", "Кабинет: две кушетки и фитобочка", "w6"),
         ("r-barrel", "Фитобочка", "w6"),
@@ -803,9 +818,19 @@ def build_gallery():
     for n, alt, w in items:
         figs.append(f'''<figure class="{w}"><button type="button" data-full="img/{n}-1200.webp" aria-label="Открыть фото: {escape(alt)}">
   {ph(n, alt, "r45", "(min-width: 700px) 50vw, 100vw")}</button><figcaption class="cap">{alt}</figcaption></figure>''')
-    body = phead("Атмосфера", "Галерея", "Наша спа-студия у метро Перово.") + f'''
-<section class="sec" style="padding-top:0" aria-label="Фотографии">
-  <div class="wrap"><div class="gal">{"".join(figs)}</div></div>
+    body = phead("Refresh space", "О студии") + f'''
+<section class="sec masters-sec" style="padding-top:0" aria-labelledby="masters-h">
+  <div class="wrap">
+    <h2 class="h2" id="masters-h">Специалисты студии</h2>
+    <p class="masters-lead">Каждый из наших сотрудников — настоящий мастер своего дела!</p>
+    <div class="masters">{masters}</div>
+  </div>
+</section>
+<section class="sec" style="padding-top:0" aria-labelledby="cab-h">
+  <div class="wrap">
+    <h2 class="h2" id="cab-h" style="margin-bottom:clamp(24px,3vw,40px)">Кабинет</h2>
+    <div class="gal">{"".join(figs)}</div>
+  </div>
 </section>
 <dialog class="lb" id="lb" aria-label="Просмотр фото">
   <img alt="">
@@ -813,8 +838,21 @@ def build_gallery():
   <button class="lb-nav lb-prev" type="button" aria-label="Предыдущее фото">‹</button>
   <button class="lb-nav lb-next" type="button" aria-label="Следующее фото">›</button>
 </dialog>'''
-    page("galereya.html", "Галерея — спа-студия Refresh space, Перово",
-         "Фотографии спа-студии Refresh space у метро Перово.", body)
+    page("o-studii.html", "О студии — мастера и кабинет спа-студии Refresh space, Перово",
+         "Мастера спа-студии Refresh space у м. Перово: Михаил и Ольга, массаж тела и лица. Фото кабинета.", body)
+
+
+def build_subs():
+    body = phead("Регулярная забота о себе", "Абонементы",
+                 "Выберите абонемент и оплатите онлайн — актуальные варианты и цены в нашей онлайн-записи.") + f'''
+<section class="sec" style="padding-top:0" aria-label="Купить абонемент">
+  <div class="wrap"><div class="subs">
+    <a class="btn btn-gold btn-wide" href="{YC_SUBS}" {EXT}>Выбрать абонемент</a>
+    <a class="btn btn-line btn-wide" href="{YC_CERT}" {EXT}>Подарочные сертификаты</a>
+  </div></div>
+</section>'''
+    page("abonementy.html", "Абонементы на массаж и СПА — Refresh space, Перово",
+         "Абонементы спа-студии Refresh space у м. Перово: выбор и оплата онлайн.", body)
 
 
 def build_contacts():
@@ -908,7 +946,7 @@ def build_404():
 
 
 if __name__ == "__main__":
-    build_home(); build_categories(); build_programs(); build_certs(); build_about(); build_gallery(); build_contacts(); build_policy(); build_404()
+    build_home(); build_categories(); build_programs(); build_certs(); build_about(); build_gallery(); build_subs(); build_contacts(); build_policy(); build_404()
     (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf8", newline="\n")
     (ROOT / ".nojekyll").write_text("", encoding="utf8")
     print("ok")
