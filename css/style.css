@@ -744,6 +744,12 @@ html.wl .welcome {
 .about-home-txt p + p { margin-top: 14px; }
 .about-home-txt p:first-child { color: var(--ink); font: italic 400 clamp(1.35rem, 1.05rem + 1vw, 1.8rem)/1.35 var(--serif); }
 @media (min-width: 1024px) { .about-home-in { grid-template-columns: 4fr 7fr; gap: clamp(48px, 6vw, 96px); } }
+/* компьютер: текст описания крупнее (телефон не меняем) */
+@media (min-width: 1024px) {
+  .about-home-txt p { font-size: clamp(19px, .8rem + .55vw, 22px); }
+  .about-home-txt p + p { margin-top: 18px; }
+  .about-home-txt p:first-child { font-size: clamp(2rem, 1.3rem + 1.1vw, 2.5rem); }
+}
 
 .sessions { padding-bottom: clamp(32px, 5vw, 64px); }
 .ses-h { text-align: center; margin-bottom: clamp(28px, 4vw, 52px); }
@@ -823,7 +829,7 @@ html.wl .welcome {
   font: 500 14px/1 var(--sans); font-variant-numeric: tabular-nums;
 }
 .svc-dur:hover { border-color: var(--on-d); }
-.svc-dur.is-on { background: var(--gold); border-color: var(--gold); color: var(--pine-deep); }
+.svc-dur.is-on { background: rgb(27, 171, 99); border-color: rgb(27, 171, 99); color: #fff; }
 @media (max-width: 699px) {
   .svc-durs { gap: 6px; flex-wrap: nowrap; }
   .svc-dur { flex: 1; min-height: 34px; padding: 0 6px; font-size: 13px; }
@@ -853,6 +859,11 @@ html.wl .welcome {
   .svc-durs { grid-column: 2; grid-row: 1 / span 5; flex-direction: column; margin: 0; align-self: start; }
   .svc-dur { min-width: 96px; }
   .svc-btns { align-self: end; }
+  .svc-t { font-size: clamp(24px, 1rem + .75vw, 30px); }
+  .svc-d { font-size: clamp(17px, .75rem + .45vw, 19px); line-height: 1.65; }
+  .svc-len { font-size: 16px; }
+  .svc-p { font-size: clamp(26px, 1.2rem + .7vw, 32px); }
+  .svc-dur { min-height: 42px; font-size: 16px; min-width: 110px; }
 }
 
 /* «Услуги»: вкладки над зелёным блоком описания (правее фото) */
