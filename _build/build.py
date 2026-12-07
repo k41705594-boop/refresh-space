@@ -723,7 +723,7 @@ def service_card(svc, pic, idx):
             f'<button type="button" class="svc-dur{" is-on" if i == 0 else ""}" data-i="{i}" aria-pressed="{"true" if i == 0 else "false"}">{escape(v["d"])}</button>'
             for i, v in enumerate(svc["v"])) + "</div>"
     dur_line = f'<p class="svc-len">Длительность процедуры: <span class="svc-len-v">{escape(v0["d"])}</span></p>' if v0["d"] else '<p class="svc-len" hidden>Длительность процедуры: <span class="svc-len-v"></span></p>'
-    title_dur = f' <span class="svc-t-d">{escape(v0["d"])}</span>' if v0["d"] and multi else ""
+    title_dur = ""  # 07.12: время в названии сеанса убрано (оно есть на кнопках)
     return f'''<article class="svc" data-v="{data}">
   <div class="svc-ph">{svc_img(v0, pic, svc["name"])}</div>
   <div class="svc-main">
