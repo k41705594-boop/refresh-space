@@ -144,7 +144,9 @@
     btn.addEventListener('click', function () {
       var card = btn.closest('.svc');
       var on = card.querySelector('.svc-dur.is-on');
-      var what = card.getAttribute('data-name') + (on ? ', ' + on.textContent : '') + ' — ' + card.querySelector('.svc-p').textContent.replace(/ /g, ' ');
+      var row = card.querySelector('.ab-row.is-on') || card.querySelector('.svc-p');
+      var part = row ? (row.classList.contains('ab-row') ? row.querySelector('.ab-n').firstChild.textContent + ' — ' + row.querySelector('.ab-p').textContent : row.textContent) : '';
+      var what = card.getAttribute('data-name') + (on ? ', ' + on.textContent : '') + (part ? ', ' + part.replace(/(\d) (?=\d)/g, '$1\u00a0').replace(' ₽', '\u00a0₽') : '');
       var dlg = document.getElementById('buy-dlg');
       if (!dlg) return;
       dlg.querySelector('.buy-what').textContent = what;
@@ -186,6 +188,24 @@
     fromHash();
     window.addEventListener('hashchange', fromHash);
   }
+  /* абонементы: пакеты визитов внутри выбранной длительности */
+  function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function abRows(rows) {
+    return rows.map(function (r, i) {
+      return '<li><button type="button" class="ab-row' + (i ? '' : ' is-on') + '" data-i="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '">' +
+        '<span class="ab-n">' + esc(r.d) + '<small>срок действия — ' + esc(r.len) + '</small></span>' +
+        '<span class="ab-p">' + esc(r.p) + '</span></button></li>';
+    }).join('');
+  }
+  function bindRows(ul) {
+    var rs = ul.querySelectorAll('.ab-row');
+    Array.prototype.forEach.call(rs, function (r) {
+      r.addEventListener('click', function () {
+        Array.prototype.forEach.call(rs, function (x) { x.classList.toggle('is-on', x === r); x.setAttribute('aria-pressed', String(x === r)); });
+      });
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.ab-rows'), bindRows);
   Array.prototype.forEach.call(document.querySelectorAll('.svc[data-v]'), function (card) {
     var vs;
     try { vs = JSON.parse(card.getAttribute('data-v')); } catch (e) { return; }
@@ -203,9 +223,12 @@
         d.hidden = !v.t;
         var td = card.querySelector('.svc-t-d');
         if (td) td.textContent = v.d;
-        card.querySelector('.svc-len-v').textContent = v.len || v.d;
-        card.querySelector('.svc-len').hidden = !(v.len || v.d);
-        card.querySelector('.svc-p').textContent = v.p;
+        var lv = card.querySelector('.svc-len-v');
+        if (lv) { lv.textContent = v.len || v.d; card.querySelector('.svc-len').hidden = !(v.len || v.d); }
+        var pv = card.querySelector('.svc-p');
+        if (pv) pv.textContent = v.p;
+        var ul = card.querySelector('.ab-rows');
+        if (ul && v.rows) { ul.innerHTML = abRows(v.rows); bindRows(ul); }
         if (v.img) {
           var im = card.querySelector('.svc-ph img');
           if (im && im.getAttribute('src') !== v.img) { im.removeAttribute('srcset'); im.src = v.img; }
