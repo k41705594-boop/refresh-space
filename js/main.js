@@ -139,6 +139,20 @@
     dlg.addEventListener('close', function () { link.focus(); });
   });
 
+  /* ---- «Абонементы»: кнопка «Купить» — выбор мессенджера, в WhatsApp подставляем выбранный абонемент ---- */
+  Array.prototype.forEach.call(document.querySelectorAll('.svc-buy'), function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.svc');
+      var on = card.querySelector('.svc-dur.is-on');
+      var what = card.getAttribute('data-name') + (on ? ', ' + on.textContent : '') + ' — ' + card.querySelector('.svc-p').textContent.replace(/ /g, ' ');
+      var dlg = document.getElementById('buy-dlg');
+      if (!dlg) return;
+      dlg.querySelector('.buy-what').textContent = what;
+      var wa = dlg.querySelector('.buy-wa');
+      wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent('Здравствуйте! Хочу купить абонемент: ' + what);
+    });
+  });
+
   /* ---- страница «Услуги»: вкладки разделов и переключение длительности ---- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-tab]'));
   if (tabs.length) {
@@ -189,8 +203,8 @@
         d.hidden = !v.t;
         var td = card.querySelector('.svc-t-d');
         if (td) td.textContent = v.d;
-        card.querySelector('.svc-len-v').textContent = v.d;
-        card.querySelector('.svc-len').hidden = !v.d;
+        card.querySelector('.svc-len-v').textContent = v.len || v.d;
+        card.querySelector('.svc-len').hidden = !(v.len || v.d);
         card.querySelector('.svc-p').textContent = v.p;
         if (v.img) {
           var im = card.querySelector('.svc-ph img');

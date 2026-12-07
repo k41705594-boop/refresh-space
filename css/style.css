@@ -917,3 +917,21 @@ body.is-locked .cookie { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- абонементы ---------- */
+.subs-notes { margin-top: clamp(28px, 4vw, 48px); display: grid; gap: 12px; max-width: 60em; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.subs-notes li { position: relative; padding-left: 20px; }
+.subs-notes li::before { content: ""; position: absolute; left: 0; top: .75em; width: 10px; height: 1px; background: var(--gold); }
+.buy-box { padding-top: 56px; }
+.buy-what { margin-top: 12px; color: var(--gold); font-size: 15px; line-height: 1.5; }
+.buy-what:empty { display: none; }
+.buy-lead { margin-top: 10px; color: var(--on-d-m); font-size: 15px; line-height: 1.55; }
+.buy-links { display: grid; gap: 10px; margin-top: 22px; }
+.buy-links a {
+  display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 0 18px; border-radius: 8px;
+  background: var(--towel); color: var(--brand); text-decoration: none; font: 500 15px/1 var(--sans); letter-spacing: .04em;
+  transition: background-color .2s ease;
+}
+.buy-links a:hover { background: #fff; }
+.buy-links svg { width: 24px; height: 24px; flex: none; }
+@media (min-width: 1024px) { .subs-notes { font-size: 17px; } }

@@ -908,17 +908,96 @@ def build_gallery():
          "Мастера спа-студии Refresh space у м. Перово: Михаил и Ольга, массаж тела и лица. Фото кабинета.", body)
 
 
+# Абонементы (Word 07.12, 19:57): макет как в «Услугах», без вкладок; кнопки — количество визитов
+SUBS_TEXT = ("Это не просто выгодное предложение, это забота о себе в долгосрочной перспективе. "
+             "Курс из нескольких процедур позволяет не только достичь выраженного результата, но и закрепить его. "
+             "Ваша спина скажет спасибо, мышцы расслабятся, а кожа станет упругой и эластичной. "
+             "И всё это по выгодной цене и в удобное для вас время.")
+
+
+def _ab(n, price, months):
+    word = "визита" if n in (2, 3, 4) else "визитов"
+    mword = "месяц" if months == 1 else ("месяца" if months in (2, 3, 4) else "месяцев")
+    return {"d": f"{n} {word}", "p": price, "len": f"{months} {mword} с даты приобретения"}
+
+
+SUBS = [
+    ("Массаж лица 50 минут", "На выбор: скульптурный, омолаживающий, миофасциальный, французский скульптурный.", "s-ab-1",
+     [_ab(5, "15 500 ₽", 2), _ab(10, "29 000 ₽", 3)]),
+    ("Классический массаж 30 мин", "Массаж шейно-воротниковой зоны / массаж спины.", "s-ab-2",
+     [_ab(4, "7 200 ₽", 2), _ab(8, "13 600 ₽", 3), _ab(12, "19 200 ₽", 4)]),
+    ("Классический массаж 45 мин", "Массаж спины и воротниковой зоны / массаж задней поверхности тела.", "s-ab-3",
+     [_ab(4, "10 000 ₽", 2), _ab(8, "19 000 ₽", 3), _ab(12, "26 900 ₽", 4)]),
+    ("Классический массаж 60 мин", "Массаж всего тела (спина, шея, руки, живот, ноги и стопы).", "s-ab-3",
+     [_ab(4, "12 800 ₽", 2), _ab(8, "24 000 ₽", 4), _ab(12, "33 600 ₽", 6)]),
+    ("Классический массаж 90 мин", "Массаж всего тела (голова, шея, спина, руки, живот, ноги и стопы).", "s-ab-3",
+     [_ab(4, "18 400 ₽", 2), _ab(8, "35 200 ₽", 4), _ab(12, "50 400 ₽", 6)]),
+    ("Антицеллюлитный массаж 45 мин", "Бёдра, ягодицы.", "s-ab-4",
+     [_ab(4, "10 800 ₽", 2), _ab(8, "20 400 ₽", 3), _ab(12, "28 800 ₽", 4)]),
+    ("Антицеллюлитный массаж 60 мин", "Бёдра, ягодицы, живот и бока.", "s-ab-5",
+     [_ab(4, "12 800 ₽", 2), _ab(8, "24 000 ₽", 3), _ab(12, "33 600 ₽", 4)]),
+    ("Антицеллюлитный массаж 90 мин", "Общий массаж тела.", "s-ab-5",
+     [_ab(4, "18 400 ₽", 2), _ab(8, "35 200 ₽", 3), _ab(12, "50 400 ₽", 4)]),
+    ("Спортивный массаж 60 мин", "Восстановительный (спина и ноги).", "s-ab-6",
+     [_ab(4, "14 400 ₽", 2), _ab(8, "27 200 ₽", 4), _ab(12, "38 400 ₽", 6)]),
+    ("Спортивный массаж 90 мин", "Восстановительный общий.", "s-ab-6",
+     [_ab(4, "12 400 ₽", 2), _ab(8, "39 200 ₽", 4), _ab(12, "56 400 ₽", 6)]),
+]
+SUBS_NOTES = [
+    "Абонемент не привязывается к конкретному покупателю, что позволяет пользоваться абонементом не только вам, "
+    "но и мужу/жене/ребёнку/подруге и т.д.",
+    "При возврате и истечении срока действия абонемента стоимость использованных посещений пересчитывается "
+    "по розничным тарифам без скидки и вычитается из суммы, уплаченной за абонемент.",
+]
+
+
+def sub_card(name, desc, pic, vs):
+    data = escape(json.dumps([dict(v, t=desc) for v in vs], ensure_ascii=False))
+    v0 = vs[0]
+    btns = '<div class="svc-durs" role="group" aria-label="Количество визитов">' + "".join(
+        f'<button type="button" class="svc-dur{" is-on" if i == 0 else ""}" data-i="{i}" aria-pressed="{"true" if i == 0 else "false"}">{escape(v["d"])}</button>'
+        for i, v in enumerate(vs)) + "</div>"
+    return f'''<article class="svc" data-v="{data}" data-name="{escape(name)}">
+  <div class="svc-ph"><img src="img/{pic}.webp" alt="{escape(name)}" loading="lazy" decoding="async"></div>
+  <div class="svc-main">
+    {btns}
+    <h3 class="svc-t">{escape(name)}</h3>
+    <p class="svc-d">{escape(desc)}</p>
+    <p class="svc-len">Срок действия абонемента: <span class="svc-len-v">{escape(v0["len"])}</span></p>
+    <p class="svc-p">{escape(v0["p"])}</p>
+    <div class="svc-btns">
+      <a class="btn svc-book svc-buy" href="kontakty.html" data-open="buy-dlg">Купить</a>
+      <a class="btn svc-gift" href="{YC_SUBS}" {EXT}>Подарить</a>
+    </div>
+  </div>
+</article>'''
+
+
 def build_subs():
-    body = phead("Регулярная забота о себе", "Абонементы",
-                 "Выберите абонемент и оплатите онлайн — актуальные варианты и цены в нашей онлайн-записи.") + f'''
-<section class="sec" style="padding-top:0" aria-label="Купить абонемент">
-  <div class="wrap"><div class="subs">
-    <a class="btn btn-gold btn-wide" href="{YC_SUBS}" {EXT}>Выбрать абонемент</a>
-    <a class="btn btn-line btn-wide" href="{YC_CERT}" {EXT}>Подарочные сертификаты</a>
-  </div></div>
-</section>'''
-    page("abonementy.html", "Абонементы на массаж и СПА — Refresh space, Перово",
-         "Абонементы спа-студии Refresh space у м. Перово: выбор и оплата онлайн.", body)
+    cards = "".join(sub_card(*x) for x in SUBS)
+    notes = "".join(f"<li>{escape(t)}</li>" for t in SUBS_NOTES)
+    body = phead("Забота о себе на регулярной основе", "Абонементы", SUBS_TEXT) + f'''
+<section class="sec services subs-list" style="padding-top:0" aria-label="Абонементы и цены">
+  <div class="wrap">
+    <div class="tabpanel">{cards}</div>
+    <ul class="subs-notes">{notes}</ul>
+  </div>
+</section>
+<dialog class="dlg" id="buy-dlg" aria-label="Купить абонемент">
+  <button class="dlg-x" type="button" aria-label="Закрыть">✕</button>
+  <div class="form-box buy-box">
+    <h2 class="h3">Купить абонемент</h2>
+    <p class="buy-what"></p>
+    <p class="buy-lead">Напишите нам в удобный мессенджер — ответим и оформим абонемент.</p>
+    <ul class="buy-links">
+      <li><a class="buy-wa" href="{WA}" {EXT}>{SVG["wa"]}<span>WhatsApp</span></a></li>
+      <li><a href="{TG}" {EXT}>{SVG["tg"]}<span>Telegram</span></a></li>
+      <li><a href="{MAX}" {EXT}>{SVG["max"]}<span>Max</span></a></li>
+    </ul>
+  </div>
+</dialog>'''
+    page("abonementy.html", "Абонементы на массаж — Refresh space, Перово",
+         "Абонементы на массаж лица, классический, антицеллюлитный и спортивный массаж у м. Перово: 4, 8 и 12 визитов.", body)
 
 
 def build_contacts():
