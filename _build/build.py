@@ -204,7 +204,7 @@ SCHEMA = {
     "description": "Спа-студия у метро Перово: классический, расслабляющий, спортивный, лимфодренажный массаж, массаж лица и спа-программы для одного и для двоих.",
     "url": SITE_URL,
     "logo": SITE_URL + "img/logo-512.png",
-    "image": SITE_URL + "img/og.jpg",
+    "image": SITE_URL + "img/og-2.jpg",
     "telephone": "+7-916-424-17-80",
     "email": EMAIL,
     "priceRange": "1 500–9 600 ₽",
@@ -275,7 +275,7 @@ def page(file, title, desc, body, schema=False):
 <meta property="og:site_name" content="Refresh space">
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(desc)}">
-<meta property="og:image" content="{SITE_URL}img/og.jpg">
+<meta property="og:image" content="{SITE_URL}img/og-2.jpg">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
