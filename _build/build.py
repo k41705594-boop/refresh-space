@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = Path(__file__).resolve().parent / "icons"
 
-SITE_URL = "https://k41705594-boop.github.io/refresh-space/"
+SITE_URL = "https://rsspa.ru/"
 YC = "https://n1883916.yclients.ru"
 YC_CERT = "https://o15645.yclients.ru/certificates"
 PHONE = "+7 916 424-17-80"
@@ -266,8 +266,7 @@ def page(file, title, desc, body, schema=False):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
-<!-- До оплаты и запуска сайт закрыт от индексации. При запуске: убрать noindex, обновить robots.txt и sitemap. -->
-<meta name="robots" content="noindex, nofollow">
+{'<meta name="robots" content="noindex">' if file == "404.html" else f'<link rel="canonical" href="{SITE_URL}{"" if file == "index.html" else file}">'}
 <meta name="theme-color" content="#3B6451">
 <!-- сайт всегда светлый: просим браузер телефона не перекрашивать его в тёмную тему -->
 <meta name="color-scheme" content="only light">
@@ -1120,6 +1119,10 @@ def build_404():
 
 if __name__ == "__main__":
     build_home(); build_categories(); build_programs(); build_certs(); build_about(); build_gallery(); build_subs(); build_contacts(); build_policy(); build_404()
-    (ROOT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf8", newline="\n")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf8", newline="\n")
+    pages = ["", "programmy.html", "sertifikaty.html", "abonementy.html", "o-studii.html", "kontakty.html", "politika.html"]
+    sm = "".join(f"  <url><loc>{SITE_URL}{u}</loc><priority>{'1.0' if not u else '0.8'}</priority></url>\n" for u in pages)
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sm + "</urlset>\n", encoding="utf8", newline="\n")
+    (ROOT / "CNAME").write_text("rsspa.ru\n", encoding="utf8", newline="\n")
     (ROOT / ".nojekyll").write_text("", encoding="utf8")
     print("ok")
