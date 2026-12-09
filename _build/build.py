@@ -855,7 +855,7 @@ def redirect_page(file, target, title):
 
 # мастера студии (Word 06.12): имя, фото, опыт, специализация, пункты
 MASTERS = [
-    ("Михаил", "m-mikhail", "Опыт работы — 4 года", "Мастер массажа тела и лица", [
+    ("Михаил", "m-mikhail-2", "Опыт работы — 4 года", "Мастер массажа тела и лица", [
         "Обладает комплексным подходом к работе с телом.",
         "Владеет ручными и функциональными техниками.",
         "Уделяя особое внимание проблемным зонам, помогает справиться со скованностью, мышечными зажимами и дискомфортом в спине, шее и плечах.",
@@ -873,8 +873,8 @@ def build_about():
 
 
 PANO_URL = ("https://yandex.ru/map-widget/v1/?l=stv%2Csta&amp;ll=37.776924%2C55.759248"
-            "&amp;panorama%5Bdirection%5D=194.384883%2C-23.698095&amp;panorama%5Bfull%5D=true"
-            "&amp;panorama%5Bpoint%5D=37.777120%2C55.759205&amp;panorama%5Bspan%5D=105.388753%2C60.000000&amp;z=18.84")
+            "&amp;panorama%5Bdirection%5D=194.384883%2C-8&amp;panorama%5Bfull%5D=true"
+            "&amp;panorama%5Bpoint%5D=37.777120%2C55.759205&amp;panorama%5Bspan%5D=130%2C100&amp;z=18.84")
 
 
 def build_gallery():
