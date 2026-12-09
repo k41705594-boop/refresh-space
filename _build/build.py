@@ -872,6 +872,11 @@ def build_about():
     redirect_page("o-nas.html", "o-studii.html", "О студии")
 
 
+PANO_URL = ("https://yandex.ru/map-widget/v1/?l=stv%2Csta&amp;ll=37.776924%2C55.759248"
+            "&amp;panorama%5Bdirection%5D=194.384883%2C-23.698095&amp;panorama%5Bfull%5D=true"
+            "&amp;panorama%5Bpoint%5D=37.777120%2C55.759205&amp;panorama%5Bspan%5D=105.388753%2C60.000000&amp;z=18.84")
+
+
 def build_gallery():
     redirect_page("galereya.html", "o-studii.html", "О студии")
     masters = "".join(f'''<article class="master">
@@ -905,6 +910,10 @@ def build_gallery():
 <section class="sec" style="padding-top:0" aria-labelledby="cab-h">
   <div class="wrap">
     <h2 class="h2" id="cab-h" style="margin-bottom:clamp(24px,3vw,40px)">Кабинет</h2>
+    <figure class="pano">
+      <iframe src="{PANO_URL}" title="Панорама 360° кабинета Refresh space" loading="lazy" allowfullscreen></iframe>
+      <figcaption class="cap">Панорама 360° — потяните, чтобы осмотреться</figcaption>
+    </figure>
     <div class="gal">{"".join(figs)}</div>
   </div>
 </section>
