@@ -952,3 +952,6 @@ body.is-locked .cookie { display: none; }
 .pano iframe{display:block;width:100%;height:clamp(420px,82vh,900px);border:0;border-radius:var(--r,14px);background:#1c1c1c}
 .pano .cap{margin-top:10px}
 @media (max-width: 767px){ .pano iframe{height:clamp(320px,62vh,560px)} }
+
+/* пара: мужчина слева — держим оба лица в кадре */
+.svc-ph img[src$="s-duo-5.webp"]{object-position:22% 50%}
