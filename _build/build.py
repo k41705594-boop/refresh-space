@@ -207,7 +207,7 @@ SCHEMA = {
     "image": SITE_URL + "img/og-2.jpg",
     "telephone": "+7-916-424-17-80",
     "email": EMAIL,
-    "priceRange": "1 500–9 600 ₽",
+    "priceRange": "1 500–15 500 ₽",
     "currenciesAccepted": "RUB",
     "paymentAccepted": "Наличные, перевод, СБП",
     "address": {
@@ -217,6 +217,8 @@ SCHEMA = {
         "addressRegion": "Москва",
         "addressCountry": "RU",
     },
+    "geo": {"@type": "GeoCoordinates", "latitude": 55.759248, "longitude": 37.776924},
+    "hasMap": "https://yandex.ru/maps/?pt=37.776924,55.759248&z=17",
     "areaServed": "Перово, Москва",
     "openingHoursSpecification": [{
         "@type": "OpeningHoursSpecification",
